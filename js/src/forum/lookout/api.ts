@@ -28,6 +28,7 @@ export const STATE: Record<string, { kind: Kind; label: () => string }> = {
   blocked: { kind: 'warn', label: () => tr('ernestdefoe-lookout.forum.state.blocked') },
   new: { kind: 'muted', label: () => tr('ernestdefoe-lookout.forum.state.new') },
   paused: { kind: 'muted', label: () => tr('ernestdefoe-lookout.forum.state.paused') },
+  plan_paused: { kind: 'muted', label: () => tr('ernestdefoe-lookout.forum.state.plan_paused') },
   unverified: { kind: 'warn', label: () => tr('ernestdefoe-lookout.forum.state.unverified') },
 };
 

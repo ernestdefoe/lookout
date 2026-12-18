@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonInterface|null $verified_at
  * @property bool $staff
  * @property bool $paused
+ * @property bool $plan_paused  paused by the plan job (over the plan's limit), not by the member
+ * @property int|null $chosen_interval_s  the member's own interval while the plan holds a slower one
  * @property CarbonInterface $created_at
  * @property-read MonitorState|null $state
  */
@@ -48,6 +50,8 @@ class Monitor extends LookoutModel
         'verified_at' => 'datetime',
         'staff' => 'boolean',
         'paused' => 'boolean',
+        'plan_paused' => 'boolean',
+        'chosen_interval_s' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

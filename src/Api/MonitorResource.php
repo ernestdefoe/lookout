@@ -95,7 +95,7 @@ class MonitorResource extends AbstractDatabaseResource
             Schema\Boolean::make('verified')->get(fn (Monitor $m): bool => $m->verified_at !== null),
             Schema\Str::make('host')->get(fn (Monitor $m): string => $m->host()),
             Schema\Boolean::make('staff'),
-            Schema\Str::make('state')->get(fn (Monitor $m): string => $m->paused ? 'paused' : ($m->verified_at === null ? 'unverified' : ($m->state->state ?? 'new'))),
+            Schema\Str::make('state')->get(fn (Monitor $m): string => $m->paused ? ($m->plan_paused ? 'plan_paused' : 'paused') : ($m->verified_at === null ? 'unverified' : ($m->state->state ?? 'new'))),
             Schema\Number::make('since')->get(fn (Monitor $m): ?float => $m->state?->since),
             Schema\Number::make('lastCheckAt')->get(fn (Monitor $m): ?float => $m->state?->last_check_at),
             Schema\Str::make('lastError')->get(fn (Monitor $m): ?string => $m->state?->last_error),
@@ -151,6 +151,21 @@ class MonitorResource extends AbstractDatabaseResource
     /** @param Context $context */
     public function updating(object $model, BaseContext $context): ?object
     {
+        $actor = $context->getActor();
+        if ($model->isDirty('paused')) {
+            $model->plan_paused = false; // the member's own pause or resume wins over the plan's
+            if (! $model->paused) {
+                $max = $this->plan->maxMonitors($actor);
+                $running = Monitor::query()->where('user_id', $actor->id)->where('paused', false)->where('id', '!=', $model->id)->count();
+                if ($running >= $max) {
+                    $this->messages->fail('paused', 'ernestdefoe-lookout.api.plan_full_resume', ['max' => $max]);
+                }
+            }
+        }
+        if ($model->isDirty('interval_s')) {
+            $model->chosen_interval_s = null;
+        }
+
         return $this->prepare($model, $context);
     }
 

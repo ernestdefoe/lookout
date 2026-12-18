@@ -3,6 +3,7 @@ ernestdefoe-lookout:
     permissions:
       use: Use Lookout (uptime monitoring)
       staff: Lookout staff (our own sites, no plan limits)
+      pro: Lookout Pro (50 monitors, 1-minute checks, 5 status pages)
 
   forum:
     nav:
@@ -41,6 +42,7 @@ ernestdefoe-lookout:
       blocked: Blocked by firewall
       new: Starting
       paused: Paused
+      plan_paused: Paused (over your plan)
       unverified: Not verified
       degraded: IPv6 problem
     types:
@@ -148,6 +150,7 @@ ernestdefoe-lookout:
     host_public: That isn’t a public domain name.
     host_own: "Sites on {forum}’s own domains can’t be added."
     plan_full: "You’re using all {max} monitors on your plan. Remove one to add another."
+    plan_full_resume: "{max} monitors are already running on your plan. Pause or remove one first."
     domain_taken: You’ve already added that domain.
     domain_cap: That’s the most domains one account can add.
     check_wait: We just checked. Try again in half a minute.

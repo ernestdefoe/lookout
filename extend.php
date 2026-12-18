@@ -22,6 +22,8 @@ use ErnestDefoe\Lookout\Api\ForumFields;
 use ErnestDefoe\Lookout\Api\MonitorResource;
 use ErnestDefoe\Lookout\Api\StatusPageResource;
 use ErnestDefoe\Lookout\Console\NotifyCommand;
+use ErnestDefoe\Lookout\Console\PlansCommand;
+use ErnestDefoe\Lookout\Listener\ApplyPlanOnGroupsChanged;
 use ErnestDefoe\Lookout\Http\LookoutUnavailable;
 use ErnestDefoe\Lookout\LookoutServiceProvider;
 use ErnestDefoe\Lookout\Model\Channel;
@@ -81,5 +83,13 @@ return [
         ->schedule(NotifyCommand::class, function (\Illuminate\Console\Scheduling\Event $event): void {
             $event->everyMinute()->withoutOverlapping();
         }),
+    (new Extend\Console())
+        ->command(PlansCommand::class)
+        ->schedule(PlansCommand::class, function (\Illuminate\Console\Scheduling\Event $event): void {
+            $event->hourly()->withoutOverlapping();
+        }),
+
+    (new Extend\Event())
+        ->listen(\Flarum\User\Event\GroupsChanged::class, ApplyPlanOnGroupsChanged::class),
 
 ];

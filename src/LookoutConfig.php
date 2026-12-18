@@ -89,6 +89,7 @@ class LookoutConfig
         $defaults = [
             'free_monitors' => 5, 'new_account_monitors' => 2, 'new_account_days' => 7, 'free_interval' => 300,
             'staff_monitors' => 500, 'staff_interval' => 60, 'status_pages' => 1, 'staff_status_pages' => 20,
+            'pro_monitors' => 50, 'pro_interval' => 60, 'pro_status_pages' => 5,
             'channels' => 10, 'domains' => 25,
         ];
         $limits = Val::map($this->block()['limits'] ?? null);
