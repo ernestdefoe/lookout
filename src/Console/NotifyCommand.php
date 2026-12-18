@@ -11,6 +11,7 @@ use Flarum\Notification\NotificationSyncer;
 use Flarum\User\User;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\Repository as Cache;
+use Psr\Log\LoggerInterface;
 
 /**
  * Turns the checker's queued alerts (lookout_outbox, mail_at null) into forum notifications
@@ -25,7 +26,7 @@ class NotifyCommand extends Command
 
     protected $description = 'Send Lookout alerts as forum notifications and emails.';
 
-    public function handle(NotificationSyncer $notifications, Cache $cache): int
+    public function handle(NotificationSyncer $notifications, Cache $cache, LoggerInterface $log): int
     {
         $store = $cache->getStore();
         $lock = $store instanceof \Illuminate\Contracts\Cache\LockProvider ? $store->lock('lookout:notify', 120) : null;
@@ -34,13 +35,13 @@ class NotifyCommand extends Command
         }
 
         try {
-            return $this->send($notifications);
+            return $this->send($notifications, $log);
         } finally {
             $lock?->release();
         }
     }
 
-    private function send(NotificationSyncer $notifications): int
+    private function send(NotificationSyncer $notifications, LoggerInterface $log): int
     {
         $db = (new Monitor())->getConnection();
         $now = microtime(true);
@@ -76,6 +77,7 @@ class NotifyCommand extends Command
                 $sent++;
             } catch (\Throwable $e) {
                 // one bad row must not block every alert after it: log it and move on (it is marked below)
+                $log->error('lookout: alert '.Val::int($r->id).' failed', ['exception' => $e]);
                 $this->error('lookout: alert '.Val::int($r->id).' failed: '.$e->getMessage());
             }
         }
