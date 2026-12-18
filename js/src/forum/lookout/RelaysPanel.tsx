@@ -65,12 +65,26 @@ export default class RelaysPanel extends Component {
             {a.status === 'failing' && a.lastError ? ' · ' + a.lastError : ''}
           </span>
         </div>
-        <Button className="Button Button--link" onclick={() => this.toggle(r)}>
-          {a.status === 'off' ? t('turn_on') : t('turn_off')}
-        </Button>
-        <Button className="Button Button--link" onclick={() => this.remove(r)}>
-          {app.translator.trans('ernestdefoe-lookout.forum.settings.remove')}
-        </Button>
+        {a.mine && a.status !== 'revoked' ? (
+          <Button className="Button Button--link" onclick={() => this.toggle(r)}>
+            {a.status === 'off' ? t('turn_on') : t('turn_off')}
+          </Button>
+        ) : null}
+        {a.mine && a.status !== 'revoked' ? (
+          <Button className="Button Button--link" onclick={() => this.save(r, { rotate: true })}>
+            {t('new_key')}
+          </Button>
+        ) : null}
+        {!a.mine && a.status !== 'revoked' ? (
+          <Button className="Button Button--link" onclick={() => this.save(r, { status: 'revoked' })}>
+            {t('revoke')}
+          </Button>
+        ) : null}
+        {a.mine ? (
+          <Button className="Button Button--link" onclick={() => this.remove(r)}>
+            {app.translator.trans('ernestdefoe-lookout.forum.settings.remove')}
+          </Button>
+        ) : null}
       </div>
     );
   }
@@ -91,10 +105,20 @@ export default class RelaysPanel extends Component {
     m.redraw();
   }
 
-  async toggle(r: Row) {
-    const status = r.attributes.status === 'off' ? 'pending' : 'off';
-    const res = await api<{ data: Row }>('PATCH', '/lookout-relays/' + r.id, { status }, 'lookout-relays', r.id);
-    this.relays = (this.relays || []).map((x) => (x.id === r.id ? res.data : x));
+  toggle(r: Row) {
+    return this.save(r, { status: r.attributes.status === 'off' ? 'pending' : 'off' });
+  }
+
+  /** PATCH one relay; a new key (after "New key") is shown once, like on adding. */
+  async save(r: Row, attrs: Record<string, unknown>) {
+    this.error = '';
+    try {
+      const res = await api<{ data: Row }>('PATCH', '/lookout-relays/' + r.id, attrs, 'lookout-relays', r.id);
+      this.relays = (this.relays || []).map((x) => (x.id === r.id ? res.data : x));
+      if (res.data.attributes.relayKey) this.key = res.data.attributes.relayKey;
+    } catch (x) {
+      this.error = err(x);
+    }
     m.redraw();
   }
 

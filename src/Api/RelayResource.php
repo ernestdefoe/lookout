@@ -22,7 +22,8 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  * `lookout-relays`: forums a member offers for community checks. The URL must be https and on a
  * domain the member verified (staff: one of our exact own sites), so nobody can sign up someone
  * else's forum. The relay key (lr1_<id>_<secret>) is in the create response only, never again.
- * Members may switch a relay off or remove it; status, country and votes come from the checker.
+ * Members may switch a relay off, rotate its key or remove it; Lookout staff see every relay and
+ * may revoke any of them. Status, country and votes come from the checker.
  *
  * @extends AbstractDatabaseResource<Relay>
  */
@@ -70,14 +71,19 @@ class RelayResource extends AbstractDatabaseResource
     {
         return [
             Schema\Str::make('url')->requiredOnCreate()->writableOnCreate()->maxLength(255),
-            Schema\Str::make('status')->writable()->in(['off', 'pending'])
-                ->set(fn (Relay $r, string $value) => $r->status = $value === 'off' ? 'off' : ($r->status === 'off' ? 'pending' : $r->status)),
+            // owner: off / on (pending until the next hello); staff: revoked, which the owner can't undo
+            Schema\Str::make('status')->writable()->in(['off', 'pending', 'revoked'])
+                ->set(fn (Relay $r, string $value, Context $context) => $r->status = $this->nextStatus($r, $value, $context)),
+            // a new key at once: the old one stops working on the checker's next reload (seconds)
+            Schema\Boolean::make('rotate')->writable()->get(fn (): bool => false)
+                ->set(fn (Relay $r, bool $value) => $value ? $this->newKey($r) : null),
+            Schema\Boolean::make('mine')->get(fn (Relay $r, Context $context): bool => $r->user_id === $context->getActor()->id),
             Schema\Str::make('country')->nullable(),
             Schema\Integer::make('votes'),
             Schema\Str::make('lastError')->property('last_error')->nullable(),
             Schema\DateTime::make('lastHelloAt')->property('last_hello_at')->nullable(),
             Schema\Str::make('relayKey')
-                ->visible(fn (Relay $r, Context $context): bool => $context->creating(self::class))
+                ->visible(fn (Relay $r): bool => isset($this->keys[spl_object_id($r)]))
                 ->get(fn (Relay $r): ?string => $this->keys[spl_object_id($r)] ?? null),
         ];
     }
@@ -111,16 +117,32 @@ class RelayResource extends AbstractDatabaseResource
             $this->messages->fail('url', 'ernestdefoe-lookout.api.relay_not_yours');
         }
 
-        $keyId = bin2hex(random_bytes(6));
-        $secret = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $model->url = $url;
         $model->user_id = $actor->id;
-        $model->key_id = $keyId;
-        $model->secret_sealed = $this->box->seal($secret);
-        $model->status = 'pending';
-        $this->keys[spl_object_id($model)] = "lr1_{$keyId}_{$secret}"; // shown once, never a column
+        $this->newKey($model);
 
         return $model;
+    }
+
+    /** A fresh key id + secret; the full key is in this response only, never a column. */
+    private function newKey(Relay $relay): void
+    {
+        $keyId = bin2hex(random_bytes(6));
+        $secret = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $relay->key_id = $keyId;
+        $relay->secret_sealed = $this->box->seal($secret);
+        $relay->status = $relay->status === 'revoked' ? 'revoked' : 'pending';
+        $this->keys[spl_object_id($relay)] = "lr1_{$keyId}_{$secret}";
+    }
+
+    private function nextStatus(Relay $relay, string $wanted, Context $context): string
+    {
+        if ($relay->status === 'revoked' || $wanted === 'revoked') {
+            // only staff revoke, and a revoked relay stays revoked (the owner may delete it)
+            return Plan::isStaff($context->getActor()) || $relay->status === 'revoked' ? 'revoked' : $relay->status;
+        }
+
+        return $wanted === 'off' ? 'off' : ($relay->status === 'off' ? 'pending' : $relay->status);
     }
 
     /** @param Context $context */

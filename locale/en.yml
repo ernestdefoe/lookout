@@ -14,12 +14,15 @@ ernestdefoe-lookout:
       key_once: "Paste this key into Lookout Relay's settings on your forum. It is shown only once:\n{key}"
       turn_on: Turn on
       turn_off: Turn off
+      new_key: New key
+      revoke: Revoke
       status:
         pending: Waiting for your forum to answer
         active: Helping
         failing: Can't reach it
         dropped: Not used (its answers disagreed with other checks too often)
         off: Turned off
+        revoked: Revoked by Lookout staff
     nav:
       lookout: Lookout
     unavailable:
@@ -65,7 +68,8 @@ ernestdefoe-lookout:
       tcp: Port
       heartbeat: Heartbeat
     add:
-      community: Let volunteer forums help confirm an outage (they see only this address, and only while it looks down)
+      community: Community checks
+      community_help: During a suspected outage, volunteer forums may check this address once to confirm it.
       title: Add a site
       back: ← Your monitors
       step1: What should we watch?
@@ -102,6 +106,8 @@ ernestdefoe-lookout:
       alerts_text: Alerts go to your email and as a forum notification (your notification settings decide). Add Discord or a webhook in Alerts and status page.
       start: Start watching
     monitor:
+      community_on: "Community checks: on"
+      community_off: "Community checks: off"
       back: ← Your monitors
       down_for: "Down for {time}"
       up_for: "Up for {time}"

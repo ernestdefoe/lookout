@@ -168,6 +168,20 @@ export default class MonitorPage extends Page {
     m.redraw();
   }
 
+  /** One click: community checks on or off for this monitor. */
+  async toggleCommunity() {
+    if (!this.monitor) return;
+    const res = await api<{ data: Row }>(
+      'PATCH',
+      '/lookout-monitors/' + this.monitor.id,
+      { community: !this.monitor.attributes.community },
+      'lookout-monitors',
+      this.monitor.id
+    );
+    this.monitor = { ...res.data, attributes: { ...this.monitor.attributes, ...res.data.attributes } };
+    m.redraw();
+  }
+
   async remove() {
     if (!this.monitor || !confirm(extractText(app.translator.trans('ernestdefoe-lookout.forum.monitor.delete_confirm')))) return;
     await api('DELETE', '/lookout-monitors/' + this.monitor.id);
@@ -277,6 +291,18 @@ export default class MonitorPage extends Page {
               ? app.translator.trans('ernestdefoe-lookout.forum.monitor.resume')
               : app.translator.trans('ernestdefoe-lookout.forum.monitor.pause')}
           </Button>
+          {a.type === 'http' || a.type === 'flarum' ? (
+            <Button
+              className="Button Lookout-ghost"
+              icon="fas fa-tower-broadcast"
+              title={extractText(app.translator.trans('ernestdefoe-lookout.forum.add.community_help'))}
+              onclick={this.toggleCommunity.bind(this)}
+            >
+              {a.community
+                ? app.translator.trans('ernestdefoe-lookout.forum.monitor.community_on')
+                : app.translator.trans('ernestdefoe-lookout.forum.monitor.community_off')}
+            </Button>
+          ) : null}
           <Button className="Button Lookout-ghost" onclick={this.remove.bind(this)}>
             {app.translator.trans('ernestdefoe-lookout.forum.monitor.delete')}
           </Button>

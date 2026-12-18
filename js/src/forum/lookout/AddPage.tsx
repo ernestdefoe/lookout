@@ -323,7 +323,11 @@ export default class AddPage extends Page {
         {this.kind === 'flarum' || this.kind === 'http' ? (
           <label className="Lookout-check">
             <input type="checkbox" checked={this.community} onchange={(e: Event) => (this.community = (e.target as HTMLInputElement).checked)} />{' '}
-            {app.translator.trans('ernestdefoe-lookout.forum.add.community')}
+            <span>
+              <strong>{app.translator.trans('ernestdefoe-lookout.forum.add.community')}</strong>
+              <br />
+              <span className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.add.community_help')}</span>
+            </span>
           </label>
         ) : null}
       </div>
