@@ -13,7 +13,7 @@ use Tobyz\JsonApiServer\Context as BaseContext;
 
 /**
  * `lookout-incidents`: read-only outages of the member's own monitors.
- * GET /api/lookout-incidents?filter[monitor]=<id>
+ * GET /api/lookout-incidents?filter[monitor]=<id>.
  *
  * @extends AbstractDatabaseResource<Incident>
  */

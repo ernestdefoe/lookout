@@ -32,6 +32,7 @@ class NotifyCommand extends Command
         if ($lock !== null && $lock->get() === false) {
             return self::SUCCESS;
         }
+
         try {
             return $this->send($notifications);
         } finally {

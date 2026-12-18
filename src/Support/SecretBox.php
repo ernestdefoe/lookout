@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Support;
 
-
 /**
  * Encrypts alert-channel URLs (Discord/webhook URLs are secrets: whoever has one can post).
  * Sodium secretbox with the key in config.php lookout.channel_key (base64, 32 bytes); the

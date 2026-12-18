@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Api;
 
-use Carbon\Carbon;
 use ErnestDefoe\Lookout\Model\Channel;
 use ErnestDefoe\Lookout\Support\SecretBox;
 use ErnestDefoe\Lookout\Support\Targets;
@@ -97,6 +96,7 @@ class ChannelResource extends AbstractDatabaseResource
         $model->user_id = $actor->id;
         $model->label = $model->label !== '' && $model->label !== null ? $model->label : ($model->type === 'discord' ? 'Discord' : (string) parse_url($url, PHP_URL_HOST));
         $model->enabled = true;
+
         return $model;
     }
 

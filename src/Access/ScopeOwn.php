@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Lookout rows are private to their owner: no one else, admins included, sees a member's
- * monitors, domains, channels or pages through the API. (Admins have the database.)
+ * monitors, domains, channels or pages through the API. (Admins have the database.).
  */
 class ScopeOwn
 {
