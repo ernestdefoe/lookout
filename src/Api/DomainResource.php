@@ -68,10 +68,15 @@ class DomainResource extends AbstractDatabaseResource
             Schema\Str::make('status'),
             Schema\Str::make('detail'),
             Schema\Boolean::make('check')->writable()->get(fn (): bool => false)->set(function (Domain $d, mixed $value): void {
-                if ($value === true) {
-                    $d->status = 'pending';
-                    $d->detail = null;
+                if ($value !== true) {
+                    return;
                 }
+                // each check makes our verifier fetch the member's domain: at most one every 30 s
+                if ($d->checked_at !== null && $d->checked_at->gt(Carbon::now()->subSeconds(30))) {
+                    throw new ValidationException(['check' => 'We just checked. Try again in half a minute.']);
+                }
+                $d->status = 'pending';
+                $d->detail = null;
             }),
             Schema\DateTime::make('verifiedAt')->property('verified_at'),
             Schema\DateTime::make('checkedAt')->property('checked_at'),

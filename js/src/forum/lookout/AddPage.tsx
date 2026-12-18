@@ -260,14 +260,18 @@ export default class AddPage extends Page {
 
   async check() {
     if (!this.domain) return;
-    const res = await api<{ data: Row }>(
-      'PATCH',
-      '/lookout-domains/' + this.domain.id,
-      { method: this.method, check: true },
-      'lookout-domains',
-      this.domain.id
-    );
-    this.domain = res.data;
+    try {
+      const res = await api<{ data: Row }>(
+        'PATCH',
+        '/lookout-domains/' + this.domain.id,
+        { method: this.method, check: true },
+        'lookout-domains',
+        this.domain.id
+      );
+      this.domain = res.data;
+    } catch {
+      return; // e.g. "we just checked": core already shows the message
+    }
     window.clearInterval(this.poll);
     let tries = 0;
     // the checker tries within a few seconds; ask for the answer every 4 s for up to 2 minutes

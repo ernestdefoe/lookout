@@ -161,6 +161,28 @@ class MonitorsTest extends TestCase
     }
 
     #[Test]
+    public function check_now_is_rate_limited(): void
+    {
+        $id = $this->database()->table('lookout_domains')->insertGetId([
+            'user_id' => 2, 'domain' => 'customer.example.com', 'method' => 'dns', 'token' => 'abcdef0123456789',
+            'status' => 'failed', 'checked_at' => Carbon::now()->subSeconds(5), 'created_at' => Carbon::now(), 'updated_at' => Carbon::now(),
+        ]);
+        $patch = fn () => $this->send($this->request('PATCH', "/api/lookout-domains/$id", [
+            'authenticatedAs' => 2,
+            'json' => ['data' => ['type' => 'lookout-domains', 'id' => (string) $id, 'attributes' => ['check' => true]]],
+        ]));
+        $this->assertSame(422, $patch()->getStatusCode(), 'checked 5 s ago');
+        $this->database()->table('lookout_domains')->where('id', $id)->update(['checked_at' => Carbon::now()->subMinute()]);
+        $this->assertSame(200, $patch()->getStatusCode());
+        $this->assertSame('pending', $this->database()->table('lookout_domains')->where('id', $id)->value('status'));
+        $other = $this->send($this->request('PATCH', "/api/lookout-domains/$id", [
+            'authenticatedAs' => 3,
+            'json' => ['data' => ['type' => 'lookout-domains', 'id' => (string) $id, 'attributes' => ['check' => true]]],
+        ]));
+        $this->assertSame(404, $other->getStatusCode(), 'another member cannot touch it');
+    }
+
+    #[Test]
     public function channel_urls_are_write_only(): void
     {
         $r = $this->send($this->request('POST', '/api/lookout-channels', [
