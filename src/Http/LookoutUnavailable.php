@@ -28,6 +28,7 @@ class LookoutUnavailable implements MiddlewareInterface
         if (! str_contains($request->getUri()->getPath(), '/lookout-')) {
             return $handler->handle($request);
         }
+
         try {
             return $handler->handle($request);
         } catch (QueryException|\PDOException $e) {
