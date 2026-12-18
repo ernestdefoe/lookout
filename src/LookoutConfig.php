@@ -42,6 +42,8 @@ class LookoutConfig
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
             'engine' => 'InnoDB',
+            // fail fast: an unreachable Lookout database must never hold a forum request for long
+            'options' => [\PDO::ATTR_TIMEOUT => 3],
         ];
     }
 

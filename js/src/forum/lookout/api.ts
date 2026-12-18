@@ -9,7 +9,8 @@ export interface Row<A = Attrs> {
 
 export function api<T = any>(method: string, path: string, attributes?: Attrs, type?: string, id?: string): Promise<T> {
   const body = attributes ? { data: { type, ...(id ? { id } : {}), attributes } } : undefined;
-  return app.request<T>({ method, url: app.forum.attribute('apiUrl') + path, body });
+  // 503 = Lookout's database is unreachable: the page shows its own notice, no error alert
+  return app.request<T>({ method, url: app.forum.attribute('apiUrl') + path, body, errorHandler: (e) => (e.status === 503 ? undefined : false) });
 }
 
 export async function list(type: string, query = ''): Promise<Row[]> {

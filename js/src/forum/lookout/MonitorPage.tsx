@@ -9,6 +9,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import Unavailable from './Unavailable';
 import Bars from './Bars';
 import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
 
@@ -16,6 +17,7 @@ import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './a
 export default class MonitorPage extends Page {
   monitor: Row | null = null;
   missing = false;
+  unavailable = false;
   busy = false;
 
   oninit(vnode: Mithril.Vnode) {
@@ -30,8 +32,9 @@ export default class MonitorPage extends Page {
       this.monitor = (await api<{ data: Row }>('GET', '/lookout-monitors/' + id)).data;
       app.setTitle(this.monitor.attributes.name);
       app.history.push('lookout-monitor', this.monitor.attributes.name);
-    } catch {
-      this.missing = true;
+    } catch (e: any) {
+      if (e?.status === 503) this.unavailable = true;
+      else this.missing = true;
     }
     m.redraw();
   }
@@ -41,6 +44,13 @@ export default class MonitorPage extends Page {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
           <SignInPrompt />
+        </PageStructure>
+      );
+    }
+    if (this.unavailable) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <Unavailable />
         </PageStructure>
       );
     }

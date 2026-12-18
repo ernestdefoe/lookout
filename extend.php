@@ -22,6 +22,7 @@ use ErnestDefoe\Lookout\Api\ForumFields;
 use ErnestDefoe\Lookout\Api\MonitorResource;
 use ErnestDefoe\Lookout\Api\StatusPageResource;
 use ErnestDefoe\Lookout\Console\NotifyCommand;
+use ErnestDefoe\Lookout\Http\LookoutUnavailable;
 use ErnestDefoe\Lookout\LookoutServiceProvider;
 use ErnestDefoe\Lookout\Model\Channel;
 use ErnestDefoe\Lookout\Model\Domain;
@@ -45,6 +46,8 @@ return [
         ->js(__DIR__.'/js/dist/admin.js'),
 
     new Extend\Locales(__DIR__.'/locale'),
+
+    (new Extend\Middleware('api'))->add(LookoutUnavailable::class),
 
     (new Extend\View())->namespace('ernestdefoe-lookout', __DIR__.'/views'),
 

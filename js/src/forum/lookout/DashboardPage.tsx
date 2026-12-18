@@ -8,6 +8,7 @@ import Icon from 'flarum/common/components/Icon';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import Unavailable from './Unavailable';
 import Ring from './Ring';
 import Bars from './Bars';
 import { list, stateOf, tileColor, ago, type Row, typeLabel } from './api';
@@ -33,8 +34,16 @@ export default class DashboardPage extends Page {
     window.clearInterval(this.timer);
   }
 
+  unavailable = false;
+
   async load() {
-    this.monitors = await list('lookout-monitors', '?page[limit]=500');
+    try {
+      this.monitors = await list('lookout-monitors', '?page[limit]=500');
+      this.unavailable = false;
+    } catch (e: any) {
+      this.unavailable = e?.status === 503;
+      if (!this.unavailable) throw e;
+    }
     this.loadedAt = Date.now() / 1000;
     m.redraw();
   }
@@ -44,6 +53,13 @@ export default class DashboardPage extends Page {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
           <SignInPrompt />
+        </PageStructure>
+      );
+    }
+    if (this.unavailable) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <Unavailable />
         </PageStructure>
       );
     }

@@ -10,6 +10,7 @@ import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import Unavailable from './Unavailable';
 import { api, list, type Row } from './api';
 
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
@@ -38,12 +39,22 @@ export default class SettingsPage extends Page {
     if (app.session.user) this.load();
   }
 
+  unavailable = false;
+
   async load() {
-    const [channels, monitors, pages] = await Promise.all([
-      list('lookout-channels'),
-      list('lookout-monitors', '?page[limit]=500'),
-      list('lookout-status-pages'),
-    ]);
+    let channels: Row[], monitors: Row[], pages: Row[];
+    try {
+      [channels, monitors, pages] = await Promise.all([
+        list('lookout-channels'),
+        list('lookout-monitors', '?page[limit]=500'),
+        list('lookout-status-pages'),
+      ]);
+    } catch (e: any) {
+      this.unavailable = e?.status === 503;
+      m.redraw();
+      if (!this.unavailable) throw e;
+      return;
+    }
     this.channels = channels;
     this.monitors = monitors;
     this.page = pages[0] || null;
@@ -69,6 +80,13 @@ export default class SettingsPage extends Page {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
           <SignInPrompt />
+        </PageStructure>
+      );
+    }
+    if (this.unavailable) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <Unavailable />
         </PageStructure>
       );
     }

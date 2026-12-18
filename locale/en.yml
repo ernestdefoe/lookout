@@ -7,6 +7,9 @@ ernestdefoe-lookout:
   forum:
     nav:
       lookout: Lookout
+    unavailable:
+      title: Lookout is taking a short break
+      text: This page will be back in a few minutes. The rest of the forum works as usual.
     guest:
       title: Know when your forum goes down
       text: Lookout watches your forum or site and tells you the moment it stops answering, confirmed from two locations. It's free with an ernestdefoe.online account.
