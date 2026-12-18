@@ -108,6 +108,14 @@ class MonitorResource extends AbstractDatabaseResource
             Schema\Str::make('heartbeatUrl')->get(fn (Monitor $m): ?string => $m->type === 'heartbeat'
                 ? $this->config->statusUrl().'/hb/'.\ErnestDefoe\Lookout\Support\Val::str($m->getConnection()->table('lookout_heartbeats')->where('monitor_id', $m->id)->value('token'))
                 : null)->visible(fn (Monitor $m, Context $context): bool => $m->type === 'heartbeat' && $context->showing(self::class)),
+            Schema\Arr::make('incidents')
+                ->visible(fn (Monitor $m, Context $context): bool => $context->showing(self::class))
+                ->get(fn (Monitor $m): array => $m->incidents()->orderByDesc('started_at')->limit(20)
+                    ->get(['started_at', 'ended_at', 'error', 'detail', 'confirmed'])
+                    ->map(fn (\ErnestDefoe\Lookout\Model\Incident $i): array => [
+                        'startedAt' => $i->started_at, 'endedAt' => $i->ended_at, 'error' => $i->error,
+                        'detail' => $i->detail, 'confirmed' => $i->confirmed,
+                    ])->all()),
             Schema\DateTime::make('createdAt')->property('created_at'),
         ];
     }

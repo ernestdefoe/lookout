@@ -15,18 +15,15 @@ declare(strict_types=1);
  */
 
 use ErnestDefoe\Lookout\Access\ScopeOwn;
-use ErnestDefoe\Lookout\Access\ScopeOwnIncidents;
 use ErnestDefoe\Lookout\Api\ChannelResource;
 use ErnestDefoe\Lookout\Api\DomainResource;
 use ErnestDefoe\Lookout\Api\ForumFields;
-use ErnestDefoe\Lookout\Api\IncidentResource;
 use ErnestDefoe\Lookout\Api\MonitorResource;
 use ErnestDefoe\Lookout\Api\StatusPageResource;
 use ErnestDefoe\Lookout\Console\NotifyCommand;
 use ErnestDefoe\Lookout\LookoutServiceProvider;
 use ErnestDefoe\Lookout\Model\Channel;
 use ErnestDefoe\Lookout\Model\Domain;
-use ErnestDefoe\Lookout\Model\Incident;
 use ErnestDefoe\Lookout\Model\Monitor;
 use ErnestDefoe\Lookout\Model\StatusPage;
 use ErnestDefoe\Lookout\Notification\AlertBlueprint;
@@ -54,7 +51,6 @@ return [
 
     (new Extend\ApiResource(MonitorResource::class)),
     (new Extend\ApiResource(DomainResource::class)),
-    (new Extend\ApiResource(IncidentResource::class)),
     (new Extend\ApiResource(ChannelResource::class)),
     (new Extend\ApiResource(StatusPageResource::class)),
 
@@ -65,7 +61,6 @@ return [
     (new Extend\ModelVisibility(Domain::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(Channel::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(StatusPage::class))->scope(ScopeOwn::class),
-    (new Extend\ModelVisibility(Incident::class))->scope(ScopeOwnIncidents::class),
 
     // The subject is the recipient User (core's UserResource), never a Lookout model: see AlertBlueprint.
     (new Extend\Notification()) // standards-ok: the subject, User, has core's UserResource

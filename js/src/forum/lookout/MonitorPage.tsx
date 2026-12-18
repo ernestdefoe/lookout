@@ -9,12 +9,11 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import Bars from './Bars';
-import { api, list, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
+import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
 
 /** /lookout/m/:id: one monitor (mockup C). */
 export default class MonitorPage extends Page {
   monitor: Row | null = null;
-  incidents: Row[] = [];
   missing = false;
   busy = false;
 
@@ -28,7 +27,6 @@ export default class MonitorPage extends Page {
     const id = m.route.param('id');
     try {
       this.monitor = (await api<{ data: Row }>('GET', '/lookout-monitors/' + id)).data;
-      this.incidents = await list('lookout-incidents', '?filter[monitor]=' + encodeURIComponent(id));
       app.setTitle(this.monitor.attributes.name);
       app.history.push('lookout-monitor', this.monitor.attributes.name);
     } catch {
@@ -166,11 +164,10 @@ export default class MonitorPage extends Page {
 
         <div className="Lookout-panel">
           <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.incidents')}</h2>
-          {this.incidents.length === 0 ? (
+          {(a.incidents || []).length === 0 ? (
             <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.monitor.no_incidents')}</p>
           ) : (
-            this.incidents.map((i) => {
-              const x = i.attributes;
+            (a.incidents as Record<string, any>[]).map((x) => {
               const open = x.endedAt == null;
               return (
                 <div className="Lookout-incident">
