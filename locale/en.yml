@@ -78,8 +78,8 @@ ernestdefoe-lookout:
       start: Start watching
     monitor:
       back: ← Your monitors
-      down_for: "Down since {time}"
-      up_for: "Up since {time}"
+      down_for: "Down for {time}"
+      up_for: "Up for {time}"
       what_we_saw: What we saw
       response: Response time
       last24: last 24 hours

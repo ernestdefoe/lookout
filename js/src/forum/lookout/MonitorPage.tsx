@@ -93,12 +93,12 @@ export default class MonitorPage extends Page {
           <div className={'Lookout-statusChip Lookout-statusChip--' + s.kind}>
             <span className="Lookout-pulse" aria-hidden="true" />
             {s.label}
+            {a.since ? ' · ' : null}
             {a.since
-              ? ' · ' +
-                (a.state === 'down'
-                  ? app.translator.trans('ernestdefoe-lookout.forum.monitor.down_for', { time: ago(a.since) })
-                  : app.translator.trans('ernestdefoe-lookout.forum.monitor.up_for', { time: ago(a.since) }))
-              : ''}
+              ? a.state === 'down'
+                ? app.translator.trans('ernestdefoe-lookout.forum.monitor.down_for', { time: ago(a.since) })
+                : app.translator.trans('ernestdefoe-lookout.forum.monitor.up_for', { time: ago(a.since) })
+              : null}
           </div>
         </div>
       </header>
