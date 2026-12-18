@@ -4,18 +4,28 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Api;
 
+use ErnestDefoe\Lookout\LookoutConfig;
+use ErnestDefoe\Lookout\Support\Plan;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
 
-/** What the forum payload carries for us. The actor's groups are already loaded: no query. */
+/** What the forum payload carries for Lookout. Permissions only: no Lookout query on any page. */
 class ForumFields
 {
-    /** @return list<Schema\Boolean> */
+    /** @return list<Schema\Attribute> */
     public function __invoke(): array
     {
         return [
-            Schema\Boolean::make('lookoutCanCreate')
-                ->get(fn (object $forum, Context $context): bool => $context->getActor()->can('ernestdefoe-lookout.create')),
+            Schema\Boolean::make('lookoutCanUse')
+                ->get(fn (object $f, Context $c): bool => $c->getActor()->can('ernestdefoe-lookout.use')),
+            Schema\Boolean::make('lookoutStaff')
+                ->get(fn (object $f, Context $c): bool => Plan::isStaff($c->getActor())),
+            Schema\Integer::make('lookoutMaxMonitors')
+                ->get(fn (object $f, Context $c): int => $c->getActor()->isGuest() ? Plan::FREE_MONITORS : Plan::maxMonitors($c->getActor())),
+            Schema\Integer::make('lookoutMinInterval')
+                ->get(fn (object $f, Context $c): int => Plan::minInterval($c->getActor())),
+            Schema\Str::make('lookoutStatusUrl')
+                ->get(fn (): string => LookoutConfig::statusUrl()),
         ];
     }
 }

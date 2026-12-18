@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ErnestDefoe\Lookout\Console;
+
+use ErnestDefoe\Lookout\Model\Monitor;
+use ErnestDefoe\Lookout\Notification\AlertBlueprint;
+use Flarum\Notification\NotificationSyncer;
+use Flarum\User\User;
+use Illuminate\Console\Command;
+use Illuminate\Contracts\Cache\Repository as Cache;
+
+/**
+ * Turns the checker's queued alerts (lookout_outbox, mail_at null) into forum notifications
+ * and emails. Scheduled every minute. Discord and webhooks are sent by the checker itself.
+ *
+ * Storm control: at most 10 alerts per member per run; older rows (> 6 h) are marked and
+ * skipped, so an outage of the forum doesn't end in a flood of stale mail.
+ */
+class NotifyCommand extends Command
+{
+    protected $signature = 'lookout:notify';
+
+    protected $description = 'Send Lookout alerts as forum notifications and emails.';
+
+    public function handle(NotificationSyncer $notifications, Cache $cache): int
+    {
+        $lock = $cache->getStore() instanceof \Illuminate\Contracts\Cache\LockProvider
+            ? $cache->getStore()->lock('lookout:notify', 120) : null;
+        if ($lock !== null && ! $lock->get()) {
+            return self::SUCCESS;
+        }
+        try {
+            return $this->send($notifications);
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    private function send(NotificationSyncer $notifications): int
+    {
+        $db = (new Monitor())->getConnection();
+        $now = microtime(true);
+        $db->table('lookout_outbox')->whereNull('mail_at')->where('created_at', '<', $now - 6 * 3600)->update(['mail_at' => $now]);
+
+        $rows = $db->table('lookout_outbox')->whereNull('mail_at')->where('user_id', '>', 0)
+            ->orderBy('id')->limit(500)->get(['id', 'monitor_id', 'user_id', 'event', 'payload', 'created_at']);
+        if ($rows->isEmpty()) {
+            return self::SUCCESS;
+        }
+        $monitors = Monitor::query()->whereIn('id', $rows->pluck('monitor_id')->filter()->unique()->all())->get()->keyBy('id');
+        $users = User::query()->whereIn('id', $rows->pluck('user_id')->unique()->all())->get()->keyBy('id');
+
+        $perUser = [];
+        $sent = 0;
+        foreach ($rows as $r) {
+            $monitor = $monitors->get($r->monitor_id);
+            $user = $users->get($r->user_id);
+            $perUser[$r->user_id] = ($perUser[$r->user_id] ?? 0) + 1;
+            if ($monitor instanceof Monitor && $user instanceof User && $perUser[$r->user_id] <= 10
+                && in_array($r->event, AlertBlueprint::EVENTS, true)) {
+                $payload = json_decode((string) $r->payload, true);
+                $notifications->sync(new AlertBlueprint($user, $monitor, (string) $r->event, is_array($payload) ? $payload : [], (float) $r->created_at), [$user]);
+                $sent++;
+            }
+            $db->table('lookout_outbox')->where('id', $r->id)->update(['mail_at' => microtime(true)]);
+        }
+        $this->info("lookout: $sent alert(s) sent");
+
+        return self::SUCCESS;
+    }
+}

@@ -3,63 +3,77 @@
 declare(strict_types=1);
 
 /*
- * Lookout for Flarum 2.
+ * Lookout: uptime monitoring for forum owners, run from ernestdefoe.online.
+ * Alerts only: Lookout never changes anything on a member's site.
  *
- * Members keep a list of items. Every read and write goes through the JSON:API resource in
- * Api\ItemResource, every permission through Access\ItemPolicy, and a new item tells the
- * administrators through a queued notification (Listener\QueueItemNotification).
+ * The checker (lookout-checker, its own container and database) does every check; this
+ * extension is the member side: monitors, domain verification, alert channels, status pages,
+ * and turning the checker's queued alerts into forum notifications + email.
  *
  * String literals only below, never one of our class constants read at load time: it would
  * autoload during boot and fatal every request while a deploy swaps composer's autoload map.
  */
 
-use ErnestDefoe\Lookout\Access\ItemPolicy;
+use ErnestDefoe\Lookout\Access\ScopeOwn;
+use ErnestDefoe\Lookout\Access\ScopeOwnIncidents;
+use ErnestDefoe\Lookout\Api\ChannelResource;
+use ErnestDefoe\Lookout\Api\DomainResource;
 use ErnestDefoe\Lookout\Api\ForumFields;
-use ErnestDefoe\Lookout\Api\ItemResource;
-use ErnestDefoe\Lookout\Event\ItemCreated;
-use ErnestDefoe\Lookout\Item;
-use ErnestDefoe\Lookout\Listener\QueueItemNotification;
-use ErnestDefoe\Lookout\Notification\ItemCreatedBlueprint;
+use ErnestDefoe\Lookout\Api\IncidentResource;
+use ErnestDefoe\Lookout\Api\MonitorResource;
+use ErnestDefoe\Lookout\Api\StatusPageResource;
+use ErnestDefoe\Lookout\Console\NotifyCommand;
+use ErnestDefoe\Lookout\LookoutServiceProvider;
+use ErnestDefoe\Lookout\Model\Channel;
+use ErnestDefoe\Lookout\Model\Domain;
+use ErnestDefoe\Lookout\Model\Incident;
+use ErnestDefoe\Lookout\Model\Monitor;
+use ErnestDefoe\Lookout\Model\StatusPage;
+use ErnestDefoe\Lookout\Notification\AlertBlueprint;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Extend;
 
 return [
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
-        // Lazy chunks (the items page), fetched when first opened.
         ->jsDirectory(__DIR__.'/js/dist/forum')
         ->css(__DIR__.'/less/forum.less')
-        ->route('/items', 'ernestdefoe-lookout.items'),
+        ->route('/lookout', 'ernestdefoe-lookout.dashboard')
+        ->route('/lookout/add', 'ernestdefoe-lookout.add')
+        ->route('/lookout/m/{id:\d+}', 'ernestdefoe-lookout.monitor')
+        ->route('/lookout/settings', 'ernestdefoe-lookout.settings'),
 
     (new Extend\Frontend('admin'))
         ->js(__DIR__.'/js/dist/admin.js'),
 
     new Extend\Locales(__DIR__.'/locale'),
 
-    new Extend\ApiResource(ItemResource::class),
+    (new Extend\View())->namespace('ernestdefoe-lookout', __DIR__.'/views'),
+
+    (new Extend\ServiceProvider())->register(LookoutServiceProvider::class),
+
+    (new Extend\ApiResource(MonitorResource::class)),
+    (new Extend\ApiResource(DomainResource::class)),
+    (new Extend\ApiResource(IncidentResource::class)),
+    (new Extend\ApiResource(ChannelResource::class)),
+    (new Extend\ApiResource(StatusPageResource::class)),
 
     (new Extend\ApiResource(ForumResource::class))
         ->fields(ForumFields::class),
 
-    (new Extend\Policy())
-        ->modelPolicy(Item::class, ItemPolicy::class),
+    (new Extend\ModelVisibility(Monitor::class))->scope(ScopeOwn::class),
+    (new Extend\ModelVisibility(Domain::class))->scope(ScopeOwn::class),
+    (new Extend\ModelVisibility(Channel::class))->scope(ScopeOwn::class),
+    (new Extend\ModelVisibility(StatusPage::class))->scope(ScopeOwn::class),
+    (new Extend\ModelVisibility(Incident::class))->scope(ScopeOwnIncidents::class),
 
-    // A notification's subject model needs its own API resource (here ItemResource), or every
-    // notification list 500s.
-    (new Extend\Notification()) // standards-ok: the subject, Item, has ItemResource
-        ->type(ItemCreatedBlueprint::class, ['alert']),
+    // The subject is the recipient User (core's UserResource), never a Lookout model: see AlertBlueprint.
+    (new Extend\Notification()) // standards-ok: the subject, User, has core's UserResource
+        ->type(AlertBlueprint::class, ['alert', 'email']),
 
-    (new Extend\Event())
-        ->listen(ItemCreated::class, QueueItemNotification::class),
+    (new Extend\Console())
+        ->command(NotifyCommand::class)
+        ->schedule('lookout:notify', fn ($event) => $event->everyMinute()->withoutOverlapping()),
 
-    (new Extend\Settings())
-        ->default('ernestdefoe-lookout.title_max_length', 100),
-
-    // Another extension (flarum/tags, say), wired in only while it is enabled. List its package in
-    // composer.json's "suggest" AND extra.flarum-extension.optional-dependencies, so Flarum boots it
-    // first. Never test for its classes instead.
-    // (new Extend\Conditional())
-    //     ->whenExtensionEnabled('<extension-id>', fn (): array => [
-    //         (new Extend\ApiResource(ItemResource::class))->fields(Api\TagFields::class),
-    //     ]),
+    (new Extend\ServiceProvider())->register(\ErnestDefoe\Lookout\StatsServiceProvider::class),
 ];
