@@ -16,7 +16,7 @@ use Illuminate\Database\ConnectionInterface;
  *   pro:   permission ernestdefoe-lookout.pro, given to the group the Client Area grants for
  *          Lookout Pro and the Everything bundle (or added by hand)
  *   new:   a free account under new_account_days old
- *   free:  everyone else
+ *   free:  everyone else.
  */
 class Plan
 {
