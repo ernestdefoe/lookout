@@ -7,26 +7,26 @@ import type Mithril from 'mithril';
 export { default as extend } from './extend';
 
 app.initializers.add('ernestdefoe-lookout', () => {
-  // The items page in the sidebar, under All Discussions.
+  // "Lookout" in the sidebar for members who may use it (guests see a sign-up prompt on the page itself).
   extend('flarum/forum/components/IndexSidebar', 'navItems', function (items: ItemList<Mithril.Children>) {
+    if (!app.forum.attribute('lookoutCanUse')) return;
     items.add(
-      'ernestdefoe-lookout-items',
-      <LinkButton href={app.route('ernestdefoe-lookout.items')} icon="fas fa-cube">
-        {app.translator.trans('ernestdefoe-lookout.forum.nav.items')}
+      'ernestdefoe-lookout',
+      <LinkButton href={app.route('ernestdefoe-lookout.dashboard')} icon="fas fa-binoculars">
+        {app.translator.trans('ernestdefoe-lookout.forum.nav.lookout')}
       </LinkButton>,
-      85
+      84
     );
   });
 
-  // Each member can turn the notification off in their settings.
   extend(
     'flarum/forum/components/NotificationGrid',
     'notificationTypes',
     function (items: ItemList<{ name: string; icon: string; label: Mithril.Children }>) {
-      items.add('lookoutItemCreated', {
-        name: 'lookoutItemCreated',
-        icon: 'fas fa-cube',
-        label: app.translator.trans('ernestdefoe-lookout.forum.notifications.item_created_preference'),
+      items.add('lookoutAlert', {
+        name: 'lookoutAlert',
+        icon: 'fas fa-binoculars',
+        label: app.translator.trans('ernestdefoe-lookout.forum.notifications.alert_preference'),
       });
     }
   );

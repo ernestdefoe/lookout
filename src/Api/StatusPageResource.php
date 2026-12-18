@@ -108,7 +108,7 @@ class StatusPageResource extends AbstractDatabaseResource
         }
         $ids = $p->monitorIds();
         if ($ids !== []) {
-            $own = Monitor::query()->where('user_id', $p->user_id)->whereIn('id', $ids)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $own = Monitor::query()->where('user_id', $p->user_id)->whereIn('id', $ids)->pluck('id')->map(fn (mixed $id): int => \ErnestDefoe\Lookout\Support\Val::int($id))->all();
             $p->monitor_ids = implode(',', array_values(array_filter($ids, fn (int $id) => in_array($id, $own, true))));
         }
 

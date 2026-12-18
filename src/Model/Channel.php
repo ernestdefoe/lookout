@@ -17,6 +17,7 @@ use Flarum\Database\ScopeVisibilityTrait;
  * @property string|null $signing_secret_enc
  * @property string $label
  * @property bool $enabled
+ * @property \Carbon\CarbonInterface|null $created_at
  */
 class Channel extends LookoutModel
 {

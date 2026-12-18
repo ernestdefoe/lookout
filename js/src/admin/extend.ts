@@ -1,27 +1,24 @@
 import app from 'flarum/admin/app';
 import Extend from 'flarum/common/extenders';
 
-/* Every setting and permission. The defaults live in extend.php (Extend\Settings), not here. */
 export default [
   new Extend.Admin()
-    .setting(
-      () => ({
-        setting: 'ernestdefoe-lookout.title_max_length',
-        type: 'number',
-        min: 1,
-        max: 200,
-        label: app.translator.trans('ernestdefoe-lookout.admin.settings.title_max_length'),
-        help: app.translator.trans('ernestdefoe-lookout.admin.settings.title_max_length_help'),
-      }),
-      100
-    )
     .permission(
       () => ({
-        permission: 'ernestdefoe-lookout.create',
-        icon: 'fas fa-cube',
-        label: app.translator.trans('ernestdefoe-lookout.admin.permissions.create'),
+        permission: 'ernestdefoe-lookout.use',
+        icon: 'fas fa-binoculars',
+        label: app.translator.trans('ernestdefoe-lookout.admin.permissions.use'),
       }),
       'start',
       50
+    )
+    .permission(
+      () => ({
+        permission: 'ernestdefoe-lookout.staff',
+        icon: 'fas fa-user-shield',
+        label: app.translator.trans('ernestdefoe-lookout.admin.permissions.staff'),
+      }),
+      'moderate',
+      10
     ),
 ];

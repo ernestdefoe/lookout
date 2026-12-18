@@ -6,7 +6,19 @@ Composer prefixes match class names letter for letter, and the CI's standards jo
 
 ## What this extension is
 
-_Fill this in: what it does, for whom, and the decisions behind it._
+Lookout is the member side of our hosted uptime monitor (plan: CC notes `uptime-monitor/PLAN.md`, memory
+`lookout_uptime_monitor.md`). Members of ernestdefoe.online add sites, prove they own them, and get alerts.
+The checks themselves run in `ernestdefoe/lookout-checker` (its own container + database on the box).
+
+- Data lives in Lookout's OWN database (`lookout` connection from config.php's "lookout" block or
+  `config-lookout.php`). Without it (tests) the migration creates the same tables in the forum DB: keep
+  `migrations/` in step with lookout-checker `schema/mariadb.sql`.
+- Never put a Lookout model where core joins it into forum SQL (notification subjects are checked inside the
+  unread-count query on every page): AlertBlueprint's subject is the recipient User for that reason.
+- Our own domains: no member adds or verifies them; staff (permission `ernestdefoe-lookout.staff`) may add only
+  the exact names in `self_hosts`. The checker enforces the same rules again (TargetGuard, Verifier).
+- Email + forum alerts: `lookout:notify` (scheduled, every minute) reads the checker's outbox. Discord/webhooks
+  are sent by the checker's jobs process. Channel URLs are sodium-sealed with `channel_key` (same key both sides).
 
 It was generated from `ernestdefoe/flarum-extension-template`. The example **Item** (model, JSON:API
 resource `lookout-items`, policy, migration, `/items` page, admin setting, permission,

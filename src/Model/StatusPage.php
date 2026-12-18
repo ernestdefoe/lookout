@@ -17,6 +17,7 @@ use Flarum\Database\ScopeVisibilityTrait;
  * @property string|null $description
  * @property bool $is_public
  * @property string $monitor_ids  comma-separated, in display order
+ * @property \Carbon\CarbonInterface|null $created_at
  */
 class StatusPage extends LookoutModel
 {
@@ -32,6 +33,6 @@ class StatusPage extends LookoutModel
     /** @return list<int> */
     public function monitorIds(): array
     {
-        return array_values(array_filter(array_map('intval', explode(',', $this->monitor_ids))));
+        return array_values(array_filter(array_map('intval', explode(',', $this->monitor_ids)), fn (int $id): bool => $id > 0));
     }
 }

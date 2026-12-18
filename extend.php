@@ -73,7 +73,9 @@ return [
 
     (new Extend\Console())
         ->command(NotifyCommand::class)
-        ->schedule('lookout:notify', fn ($event) => $event->everyMinute()->withoutOverlapping()),
+        ->schedule(NotifyCommand::class, function (\Illuminate\Console\Scheduling\Event $event): void {
+            $event->everyMinute()->withoutOverlapping();
+        }),
 
     (new Extend\ServiceProvider())->register(\ErnestDefoe\Lookout\StatsServiceProvider::class),
 ];

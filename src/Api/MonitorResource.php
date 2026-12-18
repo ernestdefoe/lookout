@@ -103,7 +103,7 @@ class MonitorResource extends AbstractDatabaseResource
                 ->visible(fn (Monitor $m, Context $context): bool => $context->showing(self::class))
                 ->get(fn (Monitor $m): array => $this->stats->series($m)),
             Schema\Str::make('heartbeatUrl')->get(fn (Monitor $m): ?string => $m->type === 'heartbeat'
-                ? LookoutConfig::statusUrl().'/hb/'.$m->getConnection()->table('lookout_heartbeats')->where('monitor_id', $m->id)->value('token')
+                ? LookoutConfig::statusUrl().'/hb/'.\ErnestDefoe\Lookout\Support\Val::str($m->getConnection()->table('lookout_heartbeats')->where('monitor_id', $m->id)->value('token'))
                 : null)->visible(fn (Monitor $m, Context $context): bool => $m->type === 'heartbeat' && $context->showing(self::class)),
             Schema\DateTime::make('createdAt')->property('created_at'),
         ];
@@ -174,8 +174,8 @@ class MonitorResource extends AbstractDatabaseResource
     {
         $actor = $context->getActor();
         $staff = Plan::isStaff($actor);
-        $m->interval_s = max(Plan::minInterval($actor), (int) ($m->interval_s ?: Plan::FREE_INTERVAL));
-        $m->timeout_s = $m->timeout_s ?: 15;
+        $m->interval_s = max(Plan::minInterval($actor), $m->interval_s > 0 ? $m->interval_s : Plan::FREE_INTERVAL);
+        $m->timeout_s = $m->timeout_s > 0 ? $m->timeout_s : 15;
 
         if ($m->type === 'heartbeat') {
             $m->url = '';

@@ -78,7 +78,7 @@ class ChannelResource extends AbstractDatabaseResource
         if (Channel::query()->where('user_id', $actor->id)->count() >= 10) {
             throw new ValidationException(['url' => 'That’s the most alert channels one account can add.']);
         }
-        $url = (string) $model->getAttribute('pending_url');
+        $url = \ErnestDefoe\Lookout\Support\Val::str($model->getAttribute('pending_url'));
         $model->offsetUnset('pending_url');
         if ($model->type === 'discord') {
             if (preg_match('#^https://(?:ptb\.|canary\.)?(?:discord|discordapp)\.com/api/webhooks/\d{15,22}/[\w-]{20,100}$#', $url) !== 1) {
@@ -95,10 +95,8 @@ class ChannelResource extends AbstractDatabaseResource
         }
         $model->target_enc = SecretBox::seal($url);
         $model->user_id = $actor->id;
-        $model->label = $model->label ?: ($model->type === 'discord' ? 'Discord' : (string) parse_url($url, PHP_URL_HOST));
+        $model->label = $model->label !== '' && $model->label !== null ? $model->label : ($model->type === 'discord' ? 'Discord' : (string) parse_url($url, PHP_URL_HOST));
         $model->enabled = true;
-        $model->created_at = Carbon::now();
-
         return $model;
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Support;
 
-use Flarum\Foundation\Config;
 
 /**
  * Encrypts alert-channel URLs (Discord/webhook URLs are secrets: whoever has one can post).
@@ -35,8 +34,8 @@ final class SecretBox
 
     private static function key(): string
     {
-        $c = resolve(Config::class)['lookout'] ?? [];
-        $k = is_array($c) && is_string($c['channel_key'] ?? null) ? base64_decode($c['channel_key'], true) : false;
+        $key = \ErnestDefoe\Lookout\LookoutConfig::channelKey();
+        $k = $key !== null ? base64_decode($key, true) : false;
         if (is_string($k) && strlen($k) === SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
             return $k;
         }

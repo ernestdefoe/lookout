@@ -33,7 +33,8 @@ class IncidentResource extends AbstractDatabaseResource
     public function scope(Builder $query, BaseContext $context): void
     {
         $query->whereVisibleTo($context->getActor());
-        $filter = $context->request->getQueryParams()['filter']['monitor'] ?? null;
+        $filters = \ErnestDefoe\Lookout\Support\Val::map($context->request->getQueryParams()['filter'] ?? null);
+        $filter = $filters['monitor'] ?? null;
         if (is_string($filter) && ctype_digit($filter)) {
             $query->where('monitor_id', (int) $filter);
         }
@@ -58,6 +59,7 @@ class IncidentResource extends AbstractDatabaseResource
         ];
     }
 
+    /** @return list<\Flarum\Api\Sort\SortColumn> */
     public function sorts(): array
     {
         return [\Flarum\Api\Sort\SortColumn::make('startedAt')];

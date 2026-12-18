@@ -10,7 +10,7 @@ use Illuminate\Database\Capsule\Manager;
 
 /**
  * Registers the `lookout` database connection: Lookout's own database (the checker's), when
- * config.php has a "lookout" block:
+ * config.php has a "lookout" block, or config-lookout.php beside it returns one:
  *
  *   'lookout' => ['host' => 'lookout-db', 'database' => 'lookout', 'username' => 'lookout_web',
  *                 'password' => '…', 'self_hosts' => ['ernestdefoe.online', …], 'own_domains' => [...],

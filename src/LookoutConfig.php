@@ -7,8 +7,10 @@ namespace ErnestDefoe\Lookout;
 use Flarum\Foundation\Config;
 
 /**
- * Reads the optional "lookout" block of config.php (never the settings table: these are
- * server facts, not something an admin form should change).
+ * Reads Lookout's server settings: config.php's "lookout" block, or else config-lookout.php
+ * beside it (returning the same array). Never the settings table: these are server facts,
+ * not something an admin form should change. The separate file exists because some Docker
+ * entrypoints rewrite every 'host' / 'password' line in config.php on boot.
  */
 final class LookoutConfig
 {
@@ -55,6 +57,13 @@ final class LookoutConfig
         return self::list('own_domains');
     }
 
+    public static function channelKey(): ?string
+    {
+        $k = self::block(resolve(Config::class))['channel_key'] ?? null;
+
+        return is_string($k) && $k !== '' ? $k : null;
+    }
+
     public static function statusUrl(): string
     {
         $c = self::block(resolve(Config::class));
@@ -67,14 +76,25 @@ final class LookoutConfig
     {
         $v = self::block(resolve(Config::class))[$key] ?? [];
 
-        return is_array($v) ? array_values(array_map(fn ($h) => strtolower((string) $h), $v)) : [];
+        return is_array($v) ? array_values(array_map(fn (mixed $h): string => strtolower(\ErnestDefoe\Lookout\Support\Val::str($h)), $v)) : [];
     }
+
+    /** @var array<string, mixed>|null */
+    private static ?array $file = null;
 
     /** @return array<string, mixed> */
     private static function block(Config $config): array
     {
         $c = $config['lookout'] ?? null;
+        if (is_array($c)) {
+            return \ErnestDefoe\Lookout\Support\Val::map($c);
+        }
+        if (self::$file === null) {
+            $path = resolve(\Flarum\Foundation\Paths::class)->base.'/config-lookout.php';
+            $loaded = is_file($path) ? include $path : [];
+            self::$file = \ErnestDefoe\Lookout\Support\Val::map($loaded);
+        }
 
-        return is_array($c) ? $c : [];
+        return self::$file;
     }
 }

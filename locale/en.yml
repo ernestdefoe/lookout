@@ -56,6 +56,8 @@ ernestdefoe-lookout:
       kind_http: The status code, and optionally a word that must be on the page
       kind_tcp: A server port answers (not port 25)
       kind_heartbeat: Your cron job pings us; we alert when it goes quiet
+      every: Check every (minutes)
+      every_heartbeat: Expect a ping every (minutes)
       free_extras: Every website also gets SSL certificate expiry warnings, free.
       verify_lead: We only check sites their owners have proved are theirs, so nobody can use Lookout to flood someone else’s site.
       method_dns: DNS record
@@ -74,7 +76,6 @@ ernestdefoe-lookout:
       heartbeat_ok: Heartbeats come to us, nothing to verify.
       alerts_text: Alerts go to your email and as a forum notification (your notification settings decide). Add Discord or a webhook in Alerts and status page.
       start: Start watching
-      save: Save
     monitor:
       back: ← Your monitors
       down_for: "Down since {time}"

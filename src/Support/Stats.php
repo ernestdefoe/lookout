@@ -14,7 +14,7 @@ use Illuminate\Database\ConnectionInterface;
  */
 class Stats
 {
-    /** @var array<int, array<int, array{checks:int, fails:int}>> user id => monitor id => hour index => counts */
+    /** @var array<int, array<int, array<int, array{checks:int, fails:int}>>> user id => monitor id => hour index => counts */
     private array $byUser = [];
 
     private function db(): ConnectionInterface
@@ -57,7 +57,7 @@ class Stats
         return $checks === 0 ? null : round(($checks - $fails) * 100 / $checks, 2);
     }
 
-    /** @return array<int, array<int, array{checks:int, fails:int}>> */
+    /** @return array<int, array<int, array{checks:int, fails:int}>> monitor id => hour index => counts */
     private function load(int $userId): array
     {
         if (isset($this->byUser[$userId])) {
@@ -73,9 +73,9 @@ class Stats
         // 23 full hours from the rollup …
         foreach ($db->table('lookout_hourly')->whereIn('monitor_id', $ids)->where('hour', '>=', $from->format('Y-m-d H:i:s'))
             ->get(['monitor_id', 'hour', 'checks', 'fails']) as $r) {
-            $idx = (int) floor((Carbon::parse((string) $r->hour, 'UTC')->getTimestamp() - $from->getTimestamp()) / 3600);
+            $idx = (int) floor((Carbon::parse(Val::str($r->hour), 'UTC')->getTimestamp() - $from->getTimestamp()) / 3600);
             if ($idx >= 0 && $idx < 23) {
-                $map[(int) $r->monitor_id][$idx] = ['checks' => (int) $r->checks, 'fails' => (int) $r->fails];
+                $map[Val::int($r->monitor_id)][$idx] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];
             }
         }
         // … and the current hour, straight from the raw checks (the rollup hasn't run for it yet)
@@ -84,7 +84,7 @@ class Stats
             ->groupBy('monitor_id')
             ->selectRaw('monitor_id, COUNT(*) AS checks, SUM(CASE WHEN ok = 0 THEN 1 ELSE 0 END) AS fails')
             ->get() as $r) {
-            $map[(int) $r->monitor_id][23] = ['checks' => (int) $r->checks, 'fails' => (int) $r->fails];
+            $map[Val::int($r->monitor_id)][23] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];
         }
 
         return $this->byUser[$userId] = $map;
@@ -101,11 +101,11 @@ class Stats
         $slots = [];
         foreach ($this->db()->table('lookout_checks')->where('monitor_id', $m->id)->where('location', 'box')
             ->where('at', '>=', $from->format('Y-m-d H:i:s'))->orderBy('at')->get(['at', 'ok', 'ms']) as $r) {
-            $i = (int) floor((Carbon::parse((string) $r->at, 'UTC')->getTimestamp() - $from->getTimestamp()) / 900);
+            $i = (int) floor((Carbon::parse(Val::str($r->at), 'UTC')->getTimestamp() - $from->getTimestamp()) / 900);
             $i = max(0, min(95, $i));
             $slots[$i] ??= ['sum' => 0, 'n' => 0, 'fail' => false];
-            if ((int) $r->ok === 1 && $r->ms !== null) {
-                $slots[$i]['sum'] += (int) $r->ms;
+            if (Val::int($r->ok) === 1 && $r->ms !== null) {
+                $slots[$i]['sum'] += Val::int($r->ms);
                 $slots[$i]['n']++;
             } else {
                 $slots[$i]['fail'] = true;
@@ -114,7 +114,7 @@ class Stats
         $out = [];
         for ($i = 0; $i < 96; $i++) {
             $s = $slots[$i] ?? null;
-            $out[] = ['t' => $from->getTimestamp() + $i * 900, 'ms' => $s && $s['n'] ? (int) round($s['sum'] / $s['n']) : null, 'fail' => $s['fail'] ?? false];
+            $out[] = ['t' => $from->getTimestamp() + $i * 900, 'ms' => $s !== null && $s['n'] > 0 ? (int) round($s['sum'] / $s['n']) : null, 'fail' => $s !== null && $s['fail']];
         }
 
         return $out;

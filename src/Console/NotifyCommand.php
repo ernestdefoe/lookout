@@ -6,6 +6,7 @@ namespace ErnestDefoe\Lookout\Console;
 
 use ErnestDefoe\Lookout\Model\Monitor;
 use ErnestDefoe\Lookout\Notification\AlertBlueprint;
+use ErnestDefoe\Lookout\Support\Val;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\User\User;
 use Illuminate\Console\Command;
@@ -26,9 +27,9 @@ class NotifyCommand extends Command
 
     public function handle(NotificationSyncer $notifications, Cache $cache): int
     {
-        $lock = $cache->getStore() instanceof \Illuminate\Contracts\Cache\LockProvider
-            ? $cache->getStore()->lock('lookout:notify', 120) : null;
-        if ($lock !== null && ! $lock->get()) {
+        $store = $cache->getStore();
+        $lock = $store instanceof \Illuminate\Contracts\Cache\LockProvider ? $store->lock('lookout:notify', 120) : null;
+        if ($lock !== null && $lock->get() === false) {
             return self::SUCCESS;
         }
         try {
@@ -55,16 +56,18 @@ class NotifyCommand extends Command
         $perUser = [];
         $sent = 0;
         foreach ($rows as $r) {
-            $monitor = $monitors->get($r->monitor_id);
-            $user = $users->get($r->user_id);
-            $perUser[$r->user_id] = ($perUser[$r->user_id] ?? 0) + 1;
-            if ($monitor instanceof Monitor && $user instanceof User && $perUser[$r->user_id] <= 10
-                && in_array($r->event, AlertBlueprint::EVENTS, true)) {
-                $payload = json_decode((string) $r->payload, true);
-                $notifications->sync(new AlertBlueprint($user, $monitor, (string) $r->event, is_array($payload) ? $payload : [], (float) $r->created_at), [$user]);
+            $monitorId = Val::int($r->monitor_id);
+            $userId = Val::int($r->user_id);
+            $event = Val::str($r->event);
+            $monitor = $monitors->get($monitorId);
+            $user = $users->get($userId);
+            $perUser[$userId] = ($perUser[$userId] ?? 0) + 1;
+            if ($monitor instanceof Monitor && $user instanceof User && $perUser[$userId] <= 10 && in_array($event, AlertBlueprint::EVENTS, true)) {
+                $payload = Val::map(json_decode(Val::str($r->payload), true));
+                $notifications->sync(new AlertBlueprint($user, $monitor, $event, $payload, Val::float($r->created_at)), [$user]);
                 $sent++;
             }
-            $db->table('lookout_outbox')->where('id', $r->id)->update(['mail_at' => microtime(true)]);
+            $db->table('lookout_outbox')->where('id', Val::int($r->id))->update(['mail_at' => microtime(true)]);
         }
         $this->info("lookout: $sent alert(s) sent");
 

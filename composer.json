@@ -1,6 +1,6 @@
 {
     "name": "ernestdefoe/lookout",
-    "description": "Lookout for Flarum 2.",
+    "description": "Lookout: uptime monitoring for forum owners, run from ernestdefoe.online. Alerts only: it never changes anything on a member's site.",
     "keywords": [
         "flarum",
         "flarum-extension"
@@ -22,7 +22,8 @@
     ],
     "require": {
         "php": "^8.3",
-        "flarum/core": "^2.0"
+        "flarum/core": "^2.0",
+        "ext-sodium": "*"
     },
     "require-dev": {
         "ernestdefoe/flarum-dev-kit": "^1.0",
@@ -51,9 +52,9 @@
             "title": "Lookout",
             "category": "feature",
             "icon": {
-                "name": "fas fa-cube",
-                "backgroundColor": "#4d698e",
-                "color": "#ffffff"
+                "name": "fas fa-binoculars",
+                "backgroundColor": "#17181b",
+                "color": "#22c55e"
             },
             "optional-dependencies": []
         }
