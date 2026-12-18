@@ -6,3 +6,4 @@ composer.lock
 .phpunit.cache/
 /tests/integration/tmp
 /js/coverage-ts
+/config-lookout.php

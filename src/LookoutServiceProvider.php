@@ -10,11 +10,7 @@ use Illuminate\Database\Capsule\Manager;
 /**
  * Registers the `lookout` database connection that every Lookout model uses: Lookout's own
  * database (the checker's) when config.php has a "lookout" block, or config-lookout.php beside it
- * returns one:
- *
- *   ['host' => 'lookout-db-1', 'database' => 'lookout', 'username' => 'lookout_forum', 'password' => '…',
- *    'channel_key' => '<base64 32 bytes>', 'status_url' => 'https://uptime.ernestdefoe.online',
- *    'own_domains' => [...], 'self_hosts' => [...], 'limits' => [...]]
+ * returns one (every key: config-lookout.example.php).
  *
  * Without it (tests, a plain install) `lookout` is the forum's own connection under another name,
  * and the migration creates the tables there. Laravel connects lazily: nothing is opened until a

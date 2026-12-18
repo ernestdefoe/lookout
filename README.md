@@ -13,5 +13,19 @@ sends alerts: it never changes anything on your site.
 1-minute checks and 5 status pages. If Pro ends, the extra monitors are paused and checks slow to 5 minutes;
 nothing is deleted, and it all comes back when Pro does.
 
-This extension is the member side on ernestdefoe.online. It needs Lookout's checker and database to do anything,
-so it isn't meant for other forums.
+## What this package is
+
+This is the **forum side of the hosted Lookout service** on ernestdefoe.online: the pages where members add
+sites, prove they own them, and choose their alerts. The checks themselves run in the Lookout checker, a
+separate service with its own database, which isn't part of this package. Without it this extension has
+nothing to show, so it isn't meant for installing on other forums.
+
+To use Lookout, sign up or log in at [ernestdefoe.online](https://ernestdefoe.online) and open Lookout from
+the sidebar.
+
+Server settings come from `config-lookout.php` beside `config.php` (never committed); every key is in
+[config-lookout.example.php](config-lookout.example.php).
+
+## License
+
+MIT
