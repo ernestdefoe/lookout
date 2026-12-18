@@ -76,22 +76,26 @@ class Stats
         $ids = $db->table('lookout_monitors')->where('user_id', $userId)->select('id');
 
         $map = [];
-        // 23 full hours from the rollup …
+        // hours 0..21 from the rollup (it runs a few minutes after each hour) …
         foreach ($db->table('lookout_hourly')->whereIn('monitor_id', $ids)->where('hour', '>=', $from->format('Y-m-d H:i:s'))
+            ->where('hour', '<', $thisHour->copy()->subHour()->format('Y-m-d H:i:s'))
             ->get(['monitor_id', 'hour', 'checks', 'fails']) as $r) {
             $idx = (int) floor((Carbon::parse(Val::str($r->hour), 'UTC')->getTimestamp() - $from->getTimestamp()) / 3600);
-            if ($idx >= 0 && $idx < 23) {
+            if ($idx >= 0 && $idx < 22) {
                 $map[Val::int($r->monitor_id)][$idx] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];
             }
         }
-        // … and the current hour, straight from the raw checks (the rollup hasn't run for it yet)
+        // … and the last two hours straight from the raw checks, so the newest bars never wait for it
+        $recentFrom = $thisHour->copy()->subHour();
         foreach ($db->table('lookout_checks')->whereIn('monitor_id', $ids)->where('location', 'box')
-            ->where('at', '>=', $thisHour->format('Y-m-d H:i:s'))
-            ->groupBy('monitor_id')
-            // raw: one grouped count of all, and of failed, checks per monitor (no builder helper for a conditional SUM)
-            ->selectRaw('monitor_id, COUNT(*) AS checks, SUM(CASE WHEN ok THEN 0 ELSE 1 END) AS fails')
-            ->get() as $r) {
-            $map[Val::int($r->monitor_id)][23] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];
+            ->where('at', '>=', $recentFrom->format('Y-m-d H:i:s'))->get(['monitor_id', 'at', 'ok']) as $r) {
+            $idx = Carbon::parse(Val::str($r->at), 'UTC')->getTimestamp() >= $thisHour->getTimestamp() ? 23 : 22;
+            $m = Val::int($r->monitor_id);
+            $map[$m][$idx] ??= ['checks' => 0, 'fails' => 0];
+            $map[$m][$idx]['checks']++;
+            if (! (bool) $r->ok) {
+                $map[$m][$idx]['fails']++;
+            }
         }
 
         return $this->byUser[$userId] = $map;
