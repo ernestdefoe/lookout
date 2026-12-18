@@ -28,6 +28,10 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  */
 class DomainResource extends AbstractDatabaseResource
 {
+    public function __construct(private readonly Targets $targets)
+    {
+    }
+
     public function type(): string
     {
         return 'lookout-domains';
@@ -89,7 +93,7 @@ class DomainResource extends AbstractDatabaseResource
         $domain = strtolower(rtrim(trim((string) $model->domain), '.'));
         $domain = (string) preg_replace('#^https?://#', '', $domain);
         $domain = explode('/', $domain)[0];
-        $problem = Targets::hostProblem($domain, false, false); // no one verifies our own domains, staff included
+        $problem = $this->targets->hostProblem($domain, false, false); // no one verifies our own domains, staff included
         if ($problem !== null) {
             throw new ValidationException(['domain' => $problem]);
         }

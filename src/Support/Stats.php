@@ -82,6 +82,7 @@ class Stats
         foreach ($db->table('lookout_checks')->whereIn('monitor_id', $ids)->where('location', 'box')
             ->where('at', '>=', $thisHour->format('Y-m-d H:i:s'))
             ->groupBy('monitor_id')
+            // raw: one grouped count of all, and of failed, checks per monitor (no builder helper for a conditional SUM)
             ->selectRaw('monitor_id, COUNT(*) AS checks, SUM(CASE WHEN ok = 0 THEN 1 ELSE 0 END) AS fails')
             ->get() as $r) {
             $map[Val::int($r->monitor_id)][23] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];

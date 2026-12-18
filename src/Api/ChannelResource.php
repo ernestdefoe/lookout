@@ -29,6 +29,10 @@ class ChannelResource extends AbstractDatabaseResource
     /** @var array<int, string> new webhook signing secrets, by model object id, for this response */
     private array $secrets = [];
 
+    public function __construct(private readonly SecretBox $box, private readonly Targets $targets)
+    {
+    }
+
     public function type(): string
     {
         return 'lookout-channels';
@@ -62,7 +66,7 @@ class ChannelResource extends AbstractDatabaseResource
             Schema\Str::make('label')->writable()->maxLength(60),
             Schema\Boolean::make('enabled')->writable(),
             Schema\Str::make('url')->requiredOnCreate()->writableOnCreate()->maxLength(500)
-                ->get(fn (Channel $c): string => self::mask(SecretBox::open($c->target_enc) ?? ''))
+                ->get(fn (Channel $c): string => self::mask($this->box->open($c->target_enc) ?? ''))
                 ->set(fn (Channel $c, string $value) => $c->setAttribute('pending_url', trim($value))),
             Schema\Str::make('signingSecret')
                 ->visible(fn (Channel $c, Context $context): bool => $context->creating(self::class) && $c->type === 'webhook')
@@ -84,15 +88,15 @@ class ChannelResource extends AbstractDatabaseResource
                 throw new ValidationException(['url' => 'Paste the webhook link from Discord: Server Settings → Integrations → Webhooks → Copy Webhook URL.']);
             }
         } else {
-            $problem = str_starts_with($url, 'https://') ? Targets::urlProblem($url, false) : 'Webhooks must use https://.';
+            $problem = str_starts_with($url, 'https://') ? $this->targets->urlProblem($url, false) : 'Webhooks must use https://.';
             if ($problem !== null) {
                 throw new ValidationException(['url' => $problem]);
             }
             $secret = bin2hex(random_bytes(24));
-            $model->signing_secret_enc = SecretBox::seal($secret);
+            $model->signing_secret_enc = $this->box->seal($secret);
             $this->secrets[spl_object_id($model)] = $secret; // shown once, in this response only (never a column)
         }
-        $model->target_enc = SecretBox::seal($url);
+        $model->target_enc = $this->box->seal($url);
         $model->user_id = $actor->id;
         $model->label = $model->label !== '' && $model->label !== null ? $model->label : ($model->type === 'discord' ? 'Discord' : (string) parse_url($url, PHP_URL_HOST));
         $model->enabled = true;

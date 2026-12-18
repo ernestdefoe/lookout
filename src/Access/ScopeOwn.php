@@ -17,7 +17,7 @@ class ScopeOwn
     public function __invoke(User $actor, Builder $query): void
     {
         if ($actor->isGuest()) {
-            $query->whereRaw('1 = 0');
+            $query->whereIn($query->getModel()->getQualifiedKeyName(), []); // guests see nothing
 
             return;
         }

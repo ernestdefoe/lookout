@@ -4,34 +4,40 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout;
 
+use ErnestDefoe\Lookout\Support\Val;
 use Flarum\Foundation\Config;
+use Flarum\Foundation\Paths;
 
 /**
- * Reads Lookout's server settings: config.php's "lookout" block, or else config-lookout.php
- * beside it (returning the same array). Never the settings table: these are server facts,
- * not something an admin form should change. The separate file exists because some Docker
- * entrypoints rewrite every 'host' / 'password' line in config.php on boot.
+ * Lookout's server settings: config.php's "lookout" block, or else config-lookout.php beside it
+ * (returning the same array). Never the settings table: these are server facts, not something an
+ * admin form should change. The separate file exists because some Docker entrypoints rewrite every
+ * 'host' / 'password' line in config.php on boot. Bound as a singleton (LookoutServiceProvider).
  */
-final class LookoutConfig
+class LookoutConfig
 {
-    /** Set by the service provider's caller in tests; null = read config.php. */
-    private static ?bool $separate = null;
+    /** @var array<string, mixed>|null */
+    private ?array $block = null;
 
-    /** @return array<string, mixed>|null */
-    public static function db(Config $config): ?array
+    public function __construct(private readonly Config $config, private readonly Paths $paths)
     {
-        $c = self::block($config);
+    }
+
+    /** @return array<string, mixed>|null the `lookout` connection, or null when not configured */
+    public function db(): ?array
+    {
+        $c = $this->block();
         if (! isset($c['host'], $c['database'], $c['username'])) {
             return null;
         }
 
         return [
-            'driver' => $c['driver'] ?? 'mariadb',
-            'host' => $c['host'],
-            'port' => $c['port'] ?? 3306,
-            'database' => $c['database'],
-            'username' => $c['username'],
-            'password' => $c['password'] ?? '',
+            'driver' => Val::str($c['driver'] ?? null, 'mariadb'),
+            'host' => Val::str($c['host']),
+            'port' => Val::int($c['port'] ?? null, 3306),
+            'database' => Val::str($c['database']),
+            'username' => Val::str($c['username']),
+            'password' => Val::str($c['password'] ?? null),
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
@@ -40,61 +46,55 @@ final class LookoutConfig
     }
 
     /** True when Lookout's tables live in their own database (production). */
-    public static function separate(): bool
+    public function separate(): bool
     {
-        return self::$separate ??= self::db(resolve(Config::class)) !== null;
+        return $this->db() !== null;
     }
 
     /** @return list<string> exact names of our own sites that STAFF monitors may check */
-    public static function selfHosts(): array
+    public function selfHosts(): array
     {
-        return self::list('self_hosts');
+        return $this->list('self_hosts');
     }
 
     /** @return list<string> our own domains: no member may add or verify them, or any subdomain */
-    public static function ownDomains(): array
+    public function ownDomains(): array
     {
-        return self::list('own_domains');
+        return $this->list('own_domains');
     }
 
-    public static function channelKey(): ?string
+    public function channelKey(): ?string
     {
-        $k = self::block(resolve(Config::class))['channel_key'] ?? null;
+        $k = Val::str($this->block()['channel_key'] ?? null);
 
-        return is_string($k) && $k !== '' ? $k : null;
+        return $k === '' ? null : $k;
     }
 
-    public static function statusUrl(): string
+    public function statusUrl(): string
     {
-        $c = self::block(resolve(Config::class));
-
-        return rtrim(is_string($c['status_url'] ?? null) ? $c['status_url'] : 'https://uptime.ernestdefoe.online', '/');
+        return rtrim(Val::str($this->block()['status_url'] ?? null, 'https://uptime.ernestdefoe.online'), '/');
     }
 
     /** @return list<string> */
-    private static function list(string $key): array
+    private function list(string $key): array
     {
-        $v = self::block(resolve(Config::class))[$key] ?? [];
+        $v = $this->block()[$key] ?? [];
 
-        return is_array($v) ? array_values(array_map(fn (mixed $h): string => strtolower(\ErnestDefoe\Lookout\Support\Val::str($h)), $v)) : [];
+        return is_array($v) ? array_values(array_map(fn (mixed $h): string => strtolower(Val::str($h)), $v)) : [];
     }
 
-    /** @var array<string, mixed>|null */
-    private static ?array $file = null;
-
     /** @return array<string, mixed> */
-    private static function block(Config $config): array
+    private function block(): array
     {
-        $c = $config['lookout'] ?? null;
-        if (is_array($c)) {
-            return \ErnestDefoe\Lookout\Support\Val::map($c);
-        }
-        if (self::$file === null) {
-            $path = resolve(\Flarum\Foundation\Paths::class)->base.'/config-lookout.php';
-            $loaded = is_file($path) ? include $path : [];
-            self::$file = \ErnestDefoe\Lookout\Support\Val::map($loaded);
+        if ($this->block === null) {
+            $c = $this->config['lookout'] ?? null;
+            if (! is_array($c)) {
+                $path = $this->paths->base.'/config-lookout.php';
+                $c = is_file($path) ? include $path : [];
+            }
+            $this->block = Val::map($c);
         }
 
-        return self::$file;
+        return $this->block;
     }
 }

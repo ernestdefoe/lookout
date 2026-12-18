@@ -26,6 +26,10 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  */
 class StatusPageResource extends AbstractDatabaseResource
 {
+    public function __construct(private readonly LookoutConfig $config)
+    {
+    }
+
     private const RESERVED = ['hb', 'api', 'admin', 'health', 'lookout', 'status', 'assets', 'static', 'www', 'badge', 'login', 'about', 'help'];
 
     public function type(): string
@@ -64,7 +68,7 @@ class StatusPageResource extends AbstractDatabaseResource
             Schema\Arr::make('monitorIds')->writable()
                 ->get(fn (StatusPage $p): array => $p->monitorIds())
                 ->set(fn (StatusPage $p, array $ids) => $p->setAttribute('monitor_ids', implode(',', array_slice(array_map('intval', $ids), 0, 50)))),
-            Schema\Str::make('url')->get(fn (StatusPage $p): string => LookoutConfig::statusUrl().'/'.$p->slug),
+            Schema\Str::make('url')->get(fn (StatusPage $p): string => $this->config->statusUrl().'/'.$p->slug),
         ];
     }
 

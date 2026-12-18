@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use ErnestDefoe\Lookout\LookoutConfig;
+use ErnestDefoe\Lookout\Model\LookoutModel;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 
@@ -15,7 +15,7 @@ use Illuminate\Database\Schema\Builder;
  */
 return [
     'up' => function (Builder $schema): void {
-        if (LookoutConfig::separate() || $schema->hasTable('lookout_monitors')) {
+        if (LookoutModel::separate() || $schema->hasTable('lookout_monitors')) {
             return;
         }
         $schema->create('lookout_monitors', function (Blueprint $t): void {
@@ -150,7 +150,7 @@ return [
         });
     },
     'down' => function (Builder $schema): void {
-        if (LookoutConfig::separate()) {
+        if (LookoutModel::separate()) {
             return;
         }
         foreach (['lookout_maintenance', 'lookout_status_pages', 'lookout_channels', 'lookout_domains', 'lookout_heartbeats',

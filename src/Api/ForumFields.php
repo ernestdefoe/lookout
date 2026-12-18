@@ -12,6 +12,10 @@ use Flarum\Api\Schema;
 /** What the forum payload carries for Lookout. Permissions only: no Lookout query on any page. */
 class ForumFields
 {
+    public function __construct(private readonly LookoutConfig $config)
+    {
+    }
+
     /** @return list<Schema\Attribute> */
     public function __invoke(): array
     {
@@ -25,7 +29,7 @@ class ForumFields
             Schema\Integer::make('lookoutMinInterval')
                 ->get(fn (object $f, Context $c): int => Plan::minInterval($c->getActor())),
             Schema\Str::make('lookoutStatusUrl')
-                ->get(fn (): string => LookoutConfig::statusUrl()),
+                ->get(fn (): string => $this->config->statusUrl()),
         ];
     }
 }

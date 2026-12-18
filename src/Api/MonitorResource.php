@@ -31,8 +31,11 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  */
 class MonitorResource extends AbstractDatabaseResource
 {
-    public function __construct(private readonly Stats $stats)
-    {
+    public function __construct(
+        private readonly Stats $stats,
+        private readonly Targets $targets,
+        private readonly LookoutConfig $config,
+    ) {
     }
 
     public function type(): string
@@ -103,7 +106,7 @@ class MonitorResource extends AbstractDatabaseResource
                 ->visible(fn (Monitor $m, Context $context): bool => $context->showing(self::class))
                 ->get(fn (Monitor $m): array => $this->stats->series($m)),
             Schema\Str::make('heartbeatUrl')->get(fn (Monitor $m): ?string => $m->type === 'heartbeat'
-                ? LookoutConfig::statusUrl().'/hb/'.\ErnestDefoe\Lookout\Support\Val::str($m->getConnection()->table('lookout_heartbeats')->where('monitor_id', $m->id)->value('token'))
+                ? $this->config->statusUrl().'/hb/'.\ErnestDefoe\Lookout\Support\Val::str($m->getConnection()->table('lookout_heartbeats')->where('monitor_id', $m->id)->value('token'))
                 : null)->visible(fn (Monitor $m, Context $context): bool => $m->type === 'heartbeat' && $context->showing(self::class)),
             Schema\DateTime::make('createdAt')->property('created_at'),
         ];
@@ -185,14 +188,14 @@ class MonitorResource extends AbstractDatabaseResource
             return $m;
         }
         if ($m->type === 'tcp') {
-            $problem = Targets::tcpProblem((string) $m->tcp_host, (int) $m->tcp_port, $staff);
+            $problem = $this->targets->tcpProblem((string) $m->tcp_host, (int) $m->tcp_port);
             if ($problem !== null) {
                 throw new ValidationException(['tcpHost' => $problem]);
             }
             $m->url = '';
         } else {
             $m->url = trim((string) $m->url);
-            $problem = Targets::urlProblem($m->url, $staff);
+            $problem = $this->targets->urlProblem($m->url, $staff);
             if ($problem !== null) {
                 throw new ValidationException(['url' => $problem]);
             }
@@ -202,7 +205,7 @@ class MonitorResource extends AbstractDatabaseResource
         }
 
         $host = $m->host();
-        if ($staff && $m->type !== 'tcp' && Targets::isSelfHost($host)) {
+        if ($staff && $m->type !== 'tcp' && $this->targets->isSelfHost($host)) {
             $m->staff = true;
             $m->verify_domain = $host;
             $m->verified_at = $m->verified_at ?? Carbon::now();

@@ -77,5 +77,4 @@ return [
             $event->everyMinute()->withoutOverlapping();
         }),
 
-    (new Extend\ServiceProvider())->register(\ErnestDefoe\Lookout\StatsServiceProvider::class),
 ];
