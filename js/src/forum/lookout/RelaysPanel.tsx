@@ -6,7 +6,15 @@ import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import { api, list, type Row } from './api';
 
-const t = (k: string, p?: any) => app.translator.trans('ernestdefoe-lookout.forum.relays.' + k, p);
+// literal keys: the locale check reads them
+const STATUS: Record<string, () => any> = {
+  pending: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.pending'),
+  active: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.active'),
+  failing: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.failing'),
+  dropped: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.dropped'),
+  off: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.off'),
+  revoked: () => app.translator.trans('ernestdefoe-lookout.forum.relays.status.revoked'),
+};
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
 
 /**
@@ -31,17 +39,17 @@ export default class RelaysPanel extends Component {
   view() {
     return (
       <div className="Lookout-panel">
-        <h2>{t('title')}</h2>
-        <p className="Lookout-help">{t('help')}</p>
+        <h2>{app.translator.trans('ernestdefoe-lookout.forum.relays.title')}</h2>
+        <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.relays.help')}</p>
         {(this.relays || []).map((r) => this.row(r))}
-        {this.key ? <pre className="Lookout-pre">{t('key_once', { key: this.key })}</pre> : null}
+        {this.key ? <pre className="Lookout-pre">{app.translator.trans('ernestdefoe-lookout.forum.relays.key_once', { key: this.key })}</pre> : null}
         <form className="Lookout-row" onsubmit={this.add.bind(this)}>
           <label className="Lookout-field">
-            <span>{t('url')}</span>
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.relays.url')}</span>
             <input className="FormControl" type="url" placeholder="https://forum.example.com" bidi={this.url} required />
           </label>
           <Button type="submit" className="Button Button--primary" loading={this.adding}>
-            {t('add')}
+            {app.translator.trans('ernestdefoe-lookout.forum.relays.add')}
           </Button>
         </form>
         {this.error ? <p className="Lookout-error">{this.error}</p> : null}
@@ -60,7 +68,7 @@ export default class RelaysPanel extends Component {
         <div className="Lookout-channelText">
           <strong>{a.url}</strong>
           <span>
-            {t('status.' + a.status)}
+            {(STATUS[a.status] || STATUS.pending)()}
             {where}
             {a.status === 'failing' && a.lastError ? ' · ' + a.lastError : ''}
           </span>
@@ -72,12 +80,12 @@ export default class RelaysPanel extends Component {
         ) : null}
         {a.mine && a.status !== 'revoked' ? (
           <Button className="Button Button--link" onclick={() => this.save(r, { rotate: true })}>
-            {t('new_key')}
+            {app.translator.trans('ernestdefoe-lookout.forum.relays.new_key')}
           </Button>
         ) : null}
         {!a.mine && a.status !== 'revoked' ? (
           <Button className="Button Button--link" onclick={() => this.save(r, { status: 'revoked' })}>
-            {t('revoke')}
+            {app.translator.trans('ernestdefoe-lookout.forum.relays.revoke')}
           </Button>
         ) : null}
         {a.mine ? (
