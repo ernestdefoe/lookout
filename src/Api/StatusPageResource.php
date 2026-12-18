@@ -8,14 +8,14 @@ use Carbon\Carbon;
 use ErnestDefoe\Lookout\LookoutConfig;
 use ErnestDefoe\Lookout\Model\Monitor;
 use ErnestDefoe\Lookout\Model\StatusPage;
+use ErnestDefoe\Lookout\Support\Messages;
 use ErnestDefoe\Lookout\Support\Plan;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use ErnestDefoe\Lookout\Support\Messages;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Tobyz\JsonApiServer\Context as BaseContext;
 
 /**

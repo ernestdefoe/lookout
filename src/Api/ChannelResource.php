@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Api;
 
+use ErnestDefoe\Lookout\LookoutConfig;
 use ErnestDefoe\Lookout\Model\Channel;
+use ErnestDefoe\Lookout\Support\Messages;
 use ErnestDefoe\Lookout\Support\SecretBox;
 use ErnestDefoe\Lookout\Support\Targets;
 use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use ErnestDefoe\Lookout\LookoutConfig;
-use ErnestDefoe\Lookout\Support\Messages;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
 

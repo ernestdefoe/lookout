@@ -71,6 +71,7 @@ class NotifyCommand extends Command
                 || $perUser[$userId] > 10 || ! in_array($event, AlertBlueprint::EVENTS, true)) {
                 continue;
             }
+
             try {
                 $payload = Val::map(json_decode(Val::str($r->payload), true));
                 $notifications->sync(new AlertBlueprint($user, $monitor, $event, $payload, Val::float($r->created_at)), [$user]);
