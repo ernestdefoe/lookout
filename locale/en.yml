@@ -6,6 +6,20 @@ ernestdefoe-lookout:
       pro: Lookout Pro (50 monitors, 1-minute checks, 5 status pages)
 
   forum:
+    relays:
+      title: Community checks
+      help: Help confirm outages for other forums. Install the free Lookout Relay extension on your forum, add the forum here, then paste the key into the extension's settings. Your forum is asked only while a site looks down, and never more than its per-minute limit.
+      url: Your forum's address
+      add: Add forum
+      key_once: "Paste this key into Lookout Relay's settings on your forum. It is shown only once:\n{key}"
+      turn_on: Turn on
+      turn_off: Turn off
+      status:
+        pending: Waiting for your forum to answer
+        active: Helping
+        failing: Can't reach it
+        dropped: Not used (its answers disagreed with other checks too often)
+        off: Turned off
     nav:
       lookout: Lookout
     unavailable:
@@ -51,6 +65,7 @@ ernestdefoe-lookout:
       tcp: Port
       heartbeat: Heartbeat
     add:
+      community: Let volunteer forums help confirm an outage (they see only this address, and only while it looks down)
       title: Add a site
       back: ← Your monitors
       step1: What should we watch?
@@ -151,6 +166,9 @@ ernestdefoe-lookout:
     host_own: "Sites on {forum}’s own domains can’t be added."
     plan_full: "You’re using all {max} monitors on your plan. Remove one to add another."
     plan_full_resume: "{max} monitors are already running on your plan. Pause or remove one first."
+    relay_cap: "You can offer up to {max} forums for community checks."
+    relay_https: The forum's address must start with https://
+    relay_not_yours: "Verify the forum's domain first (Domains, above): you can only offer a forum you own."
     domain_taken: You’ve already added that domain.
     domain_cap: That’s the most domains one account can add.
     check_wait: We just checked. Try again in half a minute.

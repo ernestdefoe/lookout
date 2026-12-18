@@ -28,6 +28,7 @@ export default class AddPage extends Page {
   tcpHost = Stream('');
   tcpPort = Stream('443');
   interval = Stream(String(app.forum.attribute<number>('lookoutMinInterval') / 60));
+  community = true;
   saving = false;
   error = '';
   created: Row | null = null;
@@ -122,7 +123,7 @@ export default class AddPage extends Page {
     this.saving = true;
     this.error = '';
     const attrs: Record<string, unknown> = { type: this.kind, name: this.name(), interval: Math.max(1, Number(this.interval()) || 5) * 60 };
-    if (this.kind === 'flarum' || this.kind === 'http') attrs.url = this.url();
+    if (this.kind === 'flarum' || this.kind === 'http') Object.assign(attrs, { url: this.url(), community: this.community });
     if (this.kind === 'http' && this.keyword()) attrs.keyword = this.keyword();
     if (this.kind === 'tcp') Object.assign(attrs, { tcpHost: this.tcpHost(), tcpPort: Number(this.tcpPort()) });
     try {
@@ -317,6 +318,12 @@ export default class AddPage extends Page {
           <label className="Lookout-field Lookout-field--small">
             <span>{app.translator.trans('ernestdefoe-lookout.forum.add.every')}</span>
             <input className="FormControl" type="number" min={1} bidi={this.interval} />
+          </label>
+        ) : null}
+        {this.kind === 'flarum' || this.kind === 'http' ? (
+          <label className="Lookout-check">
+            <input type="checkbox" checked={this.community} onchange={(e: Event) => (this.community = (e.target as HTMLInputElement).checked)} />{' '}
+            {app.translator.trans('ernestdefoe-lookout.forum.add.community')}
           </label>
         ) : null}
       </div>

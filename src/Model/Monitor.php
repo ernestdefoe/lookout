@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonInterface|null $verified_at
  * @property bool $staff
  * @property bool $paused
+ * @property bool $community  volunteer forums may help confirm an outage (lookout-relay)
  * @property bool $plan_paused  paused by the plan job (over the plan's limit), not by the member
  * @property int|null $chosen_interval_s  the member's own interval while the plan holds a slower one
  * @property CarbonInterface $created_at
@@ -51,6 +52,7 @@ class Monitor extends LookoutModel
         'staff' => 'boolean',
         'paused' => 'boolean',
         'plan_paused' => 'boolean',
+        'community' => 'boolean',
         'chosen_interval_s' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',

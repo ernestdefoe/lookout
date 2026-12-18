@@ -11,6 +11,7 @@ import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
 import Unavailable from './Unavailable';
+import RelaysPanel from './RelaysPanel';
 import { api, list, type Row } from './api';
 
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
@@ -125,6 +126,8 @@ export default class SettingsPage extends Page {
         </div>
 
         {this.statusPanel()}
+
+        <RelaysPanel />
       </div>
     );
   }

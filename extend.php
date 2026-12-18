@@ -20,6 +20,7 @@ use ErnestDefoe\Lookout\Api\ChannelResource;
 use ErnestDefoe\Lookout\Api\DomainResource;
 use ErnestDefoe\Lookout\Api\ForumFields;
 use ErnestDefoe\Lookout\Api\MonitorResource;
+use ErnestDefoe\Lookout\Api\RelayResource;
 use ErnestDefoe\Lookout\Api\StatusPageResource;
 use ErnestDefoe\Lookout\Console\NotifyCommand;
 use ErnestDefoe\Lookout\Console\PlansCommand;
@@ -28,6 +29,7 @@ use ErnestDefoe\Lookout\Listener\ApplyPlanOnGroupsChanged;
 use ErnestDefoe\Lookout\LookoutServiceProvider;
 use ErnestDefoe\Lookout\Model\Channel;
 use ErnestDefoe\Lookout\Model\Domain;
+use ErnestDefoe\Lookout\Model\Relay;
 use ErnestDefoe\Lookout\Model\Monitor;
 use ErnestDefoe\Lookout\Model\StatusPage;
 use ErnestDefoe\Lookout\Notification\AlertBlueprint;
@@ -59,6 +61,7 @@ return [
     (new Extend\ApiResource(DomainResource::class)),
     (new Extend\ApiResource(ChannelResource::class)),
     (new Extend\ApiResource(StatusPageResource::class)),
+    (new Extend\ApiResource(RelayResource::class)),
 
     (new Extend\ApiResource(ForumResource::class))
         ->fields(ForumFields::class),
@@ -67,12 +70,14 @@ return [
     (new Extend\ModelVisibility(Domain::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(Channel::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(StatusPage::class))->scope(ScopeOwn::class),
+    (new Extend\ModelVisibility(Relay::class))->scope(ScopeOwn::class),
 
     (new Extend\Policy())
         ->modelPolicy(Monitor::class, OwnerPolicy::class)
         ->modelPolicy(Domain::class, OwnerPolicy::class)
         ->modelPolicy(Channel::class, OwnerPolicy::class)
-        ->modelPolicy(StatusPage::class, OwnerPolicy::class),
+        ->modelPolicy(StatusPage::class, OwnerPolicy::class)
+        ->modelPolicy(Relay::class, OwnerPolicy::class),
 
     // The subject is the recipient User (core's UserResource), never a Lookout model: see AlertBlueprint.
     (new Extend\Notification()) // standards-ok: the subject, User, has core's UserResource

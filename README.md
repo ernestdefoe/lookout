@@ -8,6 +8,7 @@ sends alerts: it never changes anything on your site.
 - Every failure is re-checked, then confirmed from a second location before anyone is alerted
 - Alerts by email and forum notification (your notification settings), Discord and signed webhooks
 - A public status page with a badge, at uptime.ernestdefoe.online/your-page-name
+- Community checks: forums running the free [Lookout Relay](https://github.com/ernestdefoe/lookout-relay) extension help confirm an outage from more places. No single forum's answer can cause or prevent an alert, and you can turn it off per monitor
 
 **Free:** 5 monitors, checked every 5 minutes. **Pro** (also part of the Everything plan): 50 monitors,
 1-minute checks and 5 status pages. If Pro ends, the extra monitors are paused and checks slow to 5 minutes;

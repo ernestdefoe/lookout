@@ -92,6 +92,7 @@ class MonitorResource extends AbstractDatabaseResource
             Schema\Boolean::make('keywordAbsent')->property('keyword_absent')->writable(),
             Schema\Integer::make('slowMs')->property('slow_ms')->writable()->min(100)->max(60000)->nullable(),
             Schema\Boolean::make('paused')->writable(),
+            Schema\Boolean::make('community')->writable(),
             Schema\Boolean::make('verified')->get(fn (Monitor $m): bool => $m->verified_at !== null),
             Schema\Str::make('host')->get(fn (Monitor $m): string => $m->host()),
             Schema\Boolean::make('staff'),
@@ -173,7 +174,7 @@ class MonitorResource extends AbstractDatabaseResource
     public function deleting(object $model, BaseContext $context): void
     {
         $db = $model->getConnection();
-        foreach (['lookout_state', 'lookout_heartbeats', 'lookout_incidents', 'lookout_maintenance', 'lookout_checks', 'lookout_hourly'] as $table) {
+        foreach (['lookout_state', 'lookout_heartbeats', 'lookout_incidents', 'lookout_maintenance', 'lookout_checks', 'lookout_hourly', 'lookout_relay_votes'] as $table) {
             $db->table($table)->where('monitor_id', $model->id)->delete();
         }
     }
