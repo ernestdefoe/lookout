@@ -75,7 +75,9 @@ export default class RelaysPanel extends Component {
         </div>
         {a.mine && a.status !== 'revoked' ? (
           <Button className="Button Button--link" onclick={() => this.toggle(r)}>
-            {a.status === 'off' ? t('turn_on') : t('turn_off')}
+            {a.status === 'off'
+              ? app.translator.trans('ernestdefoe-lookout.forum.relays.turn_on')
+              : app.translator.trans('ernestdefoe-lookout.forum.relays.turn_off')}
           </Button>
         ) : null}
         {a.mine && a.status !== 'revoked' ? (
