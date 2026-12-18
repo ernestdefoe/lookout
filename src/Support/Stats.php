@@ -57,9 +57,15 @@ class Stats
         return $checks === 0 ? null : round(($checks - $fails) * 100 / $checks, 2);
     }
 
+    private float $loadedAt = 0.0;
+
     /** @return array<int, array<int, array{checks:int, fails:int}>> monitor id => hour index => counts */
     private function load(int $userId): array
     {
+        if (microtime(true) - $this->loadedAt > 30) {
+            $this->byUser = []; // a long-lived worker never serves numbers older than 30 s
+            $this->loadedAt = microtime(true);
+        }
         if (isset($this->byUser[$userId])) {
             return $this->byUser[$userId];
         }
@@ -83,7 +89,7 @@ class Stats
             ->where('at', '>=', $thisHour->format('Y-m-d H:i:s'))
             ->groupBy('monitor_id')
             // raw: one grouped count of all, and of failed, checks per monitor (no builder helper for a conditional SUM)
-            ->selectRaw('monitor_id, COUNT(*) AS checks, SUM(CASE WHEN ok = 0 THEN 1 ELSE 0 END) AS fails')
+            ->selectRaw('monitor_id, COUNT(*) AS checks, SUM(CASE WHEN ok THEN 0 ELSE 1 END) AS fails')
             ->get() as $r) {
             $map[Val::int($r->monitor_id)][23] = ['checks' => Val::int($r->checks), 'fails' => Val::int($r->fails)];
         }
@@ -105,7 +111,7 @@ class Stats
             $i = (int) floor((Carbon::parse(Val::str($r->at), 'UTC')->getTimestamp() - $from->getTimestamp()) / 900);
             $i = max(0, min(95, $i));
             $slots[$i] ??= ['sum' => 0, 'n' => 0, 'fail' => false];
-            if (Val::int($r->ok) === 1 && $r->ms !== null) {
+            if ((bool) $r->ok && $r->ms !== null) {
                 $slots[$i]['sum'] += Val::int($r->ms);
                 $slots[$i]['n']++;
             } else {

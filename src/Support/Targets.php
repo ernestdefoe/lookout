@@ -7,7 +7,8 @@ namespace ErnestDefoe\Lookout\Support;
 use ErnestDefoe\Lookout\LookoutConfig;
 
 /**
- * First-line checks on what a member types, for clear messages in the form. The checker's
+ * First-line checks on what a member types, for clear messages in the form. Problems come back as
+ * locale keys (ernestdefoe-lookout.api.*), which Messages translates. The checker's
  * TargetGuard is the real safety net (it resolves names and refuses private addresses on
  * every hop); this only refuses what we can tell from the text.
  */
@@ -25,16 +26,16 @@ class Targets
     {
         $p = parse_url(trim($url));
         if ($p === false || ! isset($p['scheme'], $p['host'])) {
-            return 'Enter a full address, starting with https://';
+            return 'ernestdefoe-lookout.api.url_full';
         }
         if (! in_array(strtolower($p['scheme']), ['http', 'https'], true)) {
-            return 'Only http:// and https:// addresses can be checked.';
+            return 'ernestdefoe-lookout.api.url_scheme';
         }
         if (isset($p['user']) || isset($p['pass'])) {
-            return 'Leave the user name and password out of the address.';
+            return 'ernestdefoe-lookout.api.url_credentials';
         }
         if (isset($p['port']) && ! in_array($p['port'], self::HTTP_PORTS, true)) {
-            return 'Websites can be checked on ports 80, 443, 8080 and 8443.';
+            return 'ernestdefoe-lookout.api.url_port';
         }
 
         return $this->hostProblem((string) $p['host'], $staff, true);
@@ -43,10 +44,10 @@ class Targets
     public function tcpProblem(string $host, int $port): ?string
     {
         if ($port === 25) {
-            return 'Port 25 can’t be checked (it’s blocked for mail abuse). Use 465 or 587 for a mail server.';
+            return 'ernestdefoe-lookout.api.tcp_port25';
         }
         if (! in_array($port, self::TCP_PORTS, true)) {
-            return 'That port isn’t on the list we check.';
+            return 'ernestdefoe-lookout.api.tcp_port_list';
         }
 
         return $this->hostProblem($host, false, false);
@@ -56,13 +57,16 @@ class Targets
     {
         $host = strtolower(rtrim(trim($host, '[]'), '.'));
         if ($host === '' || ! str_contains($host, '.')) {
-            return 'Enter a domain name, like forum.example.com.';
+            return 'ernestdefoe-lookout.api.host_domain';
         }
         if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return 'Use the site’s domain name, not an IP address.';
+            return 'ernestdefoe-lookout.api.host_ip';
+        }
+        if (filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            return 'ernestdefoe-lookout.api.host_domain';
         }
         if (preg_match('/(^|\.)(localhost|local|internal|lan|home|test|invalid|example)$/', $host) === 1) {
-            return 'That isn’t a public domain name.';
+            return 'ernestdefoe-lookout.api.host_public';
         }
         if ($this->isOwnDomain($host)) {
             // only Lookout staff, only exact listed names, only websites
@@ -70,7 +74,7 @@ class Targets
                 return null;
             }
 
-            return 'Sites on ernestdefoe.online’s own domains can’t be added.';
+            return 'ernestdefoe-lookout.api.host_own';
         }
 
         return null;

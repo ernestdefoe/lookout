@@ -88,29 +88,10 @@ export default class AddPage extends Page {
   }
 
   whatStep() {
-    const staff = app.forum.attribute<boolean>('lookoutStaff');
     return (
       <form className="Lookout-panel" onsubmit={this.save.bind(this)}>
         <h2>{app.translator.trans('ernestdefoe-lookout.forum.add.step1')}</h2>
-        <div className="Lookout-kinds" role="radiogroup">
-          {KINDS.map((k) => (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={this.kind === k.id ? 'true' : 'false'}
-              className={'Lookout-kind' + (this.kind === k.id ? ' is-on' : '')}
-              onclick={() => (this.kind = k.id)}
-            >
-              <span className={'Lookout-kindIcon Lookout-kindIcon--' + k.id}>
-                <Icon name={k.icon} />
-              </span>
-              <span className="Lookout-kindText">
-                <strong>{typeLabel(k.id)}</strong>
-                <span>{k.help()}</span>
-              </span>
-            </button>
-          ))}
-        </div>
+        {this.kindPicker()}
 
         <label className="Lookout-field">
           <span>{app.translator.trans('ernestdefoe-lookout.forum.add.name')}</span>
@@ -123,41 +104,7 @@ export default class AddPage extends Page {
           />
         </label>
 
-        {this.kind === 'flarum' || this.kind === 'http' ? (
-          <label className="Lookout-field">
-            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.address')}</span>
-            <input className="FormControl" type="url" bidi={this.url} required maxlength={2000} />
-          </label>
-        ) : null}
-        {this.kind === 'http' ? (
-          <label className="Lookout-field">
-            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.keyword')}</span>
-            <input className="FormControl" bidi={this.keyword} maxlength={200} />
-          </label>
-        ) : null}
-        {this.kind === 'tcp' ? (
-          <div className="Lookout-row">
-            <label className="Lookout-field">
-              <span>{app.translator.trans('ernestdefoe-lookout.forum.add.host')}</span>
-              <input className="FormControl" bidi={this.tcpHost} required />
-            </label>
-            <label className="Lookout-field Lookout-field--small">
-              <span>{app.translator.trans('ernestdefoe-lookout.forum.add.port')}</span>
-              <input className="FormControl" type="number" bidi={this.tcpPort} required />
-            </label>
-          </div>
-        ) : null}
-        {this.kind === 'heartbeat' ? (
-          <label className="Lookout-field Lookout-field--small">
-            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.every_heartbeat')}</span>
-            <input className="FormControl" type="number" min={1} bidi={this.interval} />
-          </label>
-        ) : staff ? (
-          <label className="Lookout-field Lookout-field--small">
-            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.every')}</span>
-            <input className="FormControl" type="number" min={1} bidi={this.interval} />
-          </label>
-        ) : null}
+        {this.targetFields()}
 
         <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.add.free_extras')}</p>
         {this.error ? <p className="Lookout-error">{this.error}</p> : null}
@@ -232,24 +179,7 @@ export default class AddPage extends Page {
       <div className="Lookout-panel">
         <h2>{app.translator.trans('ernestdefoe-lookout.forum.add.step2')}</h2>
         <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.add.verify_lead')}</p>
-        <div className="Lookout-tabs" role="tablist">
-          {(['dns', 'file', 'meta'] as const).map((id) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={this.method === id ? 'true' : 'false'}
-              className={'Lookout-tab' + (this.method === id ? ' is-on' : '')}
-              onclick={() => (this.method = id)}
-            >
-              {METHOD_LABEL[id]()}
-            </button>
-          ))}
-        </div>
-        <div className="Lookout-code">
-          <strong>{instructions.title}</strong>
-          <p>{instructions.text}</p>
-          <pre>{instructions.code}</pre>
-        </div>
+        {this.methodPanel(instructions)}
         {d.status === 'failed' && d.detail ? <p className="Lookout-error">{d.detail}</p> : null}
         <div className="Lookout-actions">
           <Button className="Button Button--primary" loading={checking} onclick={this.check.bind(this)}>
@@ -321,6 +251,98 @@ export default class AddPage extends Page {
           <Link className="Button" href={app.route('ernestdefoe-lookout.settings')}>
             {app.translator.trans('ernestdefoe-lookout.forum.dashboard.settings')}
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  kindPicker() {
+    return (
+      <div className="Lookout-kinds" role="radiogroup">
+        {KINDS.map((k) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={this.kind === k.id ? 'true' : 'false'}
+            className={'Lookout-kind' + (this.kind === k.id ? ' is-on' : '')}
+            onclick={() => (this.kind = k.id)}
+          >
+            <span className={'Lookout-kindIcon Lookout-kindIcon--' + k.id}>
+              <Icon name={k.icon} />
+            </span>
+            <span className="Lookout-kindText">
+              <strong>{typeLabel(k.id)}</strong>
+              <span>{k.help()}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  targetFields() {
+    const staff = app.forum.attribute<boolean>('lookoutStaff');
+    return (
+      <div className="Lookout-targetFields">
+        {this.kind === 'flarum' || this.kind === 'http' ? (
+          <label className="Lookout-field">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.address')}</span>
+            <input className="FormControl" type="url" bidi={this.url} required maxlength={2000} />
+          </label>
+        ) : null}
+        {this.kind === 'http' ? (
+          <label className="Lookout-field">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.keyword')}</span>
+            <input className="FormControl" bidi={this.keyword} maxlength={200} />
+          </label>
+        ) : null}
+        {this.kind === 'tcp' ? (
+          <div className="Lookout-row">
+            <label className="Lookout-field">
+              <span>{app.translator.trans('ernestdefoe-lookout.forum.add.host')}</span>
+              <input className="FormControl" bidi={this.tcpHost} required />
+            </label>
+            <label className="Lookout-field Lookout-field--small">
+              <span>{app.translator.trans('ernestdefoe-lookout.forum.add.port')}</span>
+              <input className="FormControl" type="number" bidi={this.tcpPort} required />
+            </label>
+          </div>
+        ) : null}
+        {this.kind === 'heartbeat' ? (
+          <label className="Lookout-field Lookout-field--small">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.every_heartbeat')}</span>
+            <input className="FormControl" type="number" min={1} bidi={this.interval} />
+          </label>
+        ) : staff ? (
+          <label className="Lookout-field Lookout-field--small">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.add.every')}</span>
+            <input className="FormControl" type="number" min={1} bidi={this.interval} />
+          </label>
+        ) : null}
+      </div>
+    );
+  }
+
+  methodPanel(instructions: { title: Mithril.Children; text: Mithril.Children; code: string }) {
+    return (
+      <div>
+        <div className="Lookout-tabs" role="tablist">
+          {(['dns', 'file', 'meta'] as const).map((id) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={this.method === id ? 'true' : 'false'}
+              className={'Lookout-tab' + (this.method === id ? ' is-on' : '')}
+              onclick={() => (this.method = id)}
+            >
+              {METHOD_LABEL[id]()}
+            </button>
+          ))}
+        </div>
+        <div className="Lookout-code">
+          <strong>{instructions.title}</strong>
+          <p>{instructions.text}</p>
+          <pre>{instructions.code}</pre>
         </div>
       </div>
     );

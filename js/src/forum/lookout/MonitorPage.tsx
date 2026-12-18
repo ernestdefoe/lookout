@@ -65,39 +65,13 @@ export default class MonitorPage extends Page {
     if (!this.monitor) return null;
     const a = this.monitor.attributes;
     const s = stateOf(a);
-    const target =
-      a.type === 'tcp'
-        ? `${a.tcpHost}:${a.tcpPort}`
-        : a.type === 'heartbeat'
-          ? extractText(app.translator.trans('ernestdefoe-lookout.forum.types.heartbeat'))
-          : a.url;
     return (
       <header className="Lookout-hero Lookout-hero--short">
         <div className="container">
           <Link className="Lookout-back" href={app.route('ernestdefoe-lookout.dashboard')}>
             {app.translator.trans('ernestdefoe-lookout.forum.monitor.back')}
           </Link>
-          <div className="Lookout-monitorHead">
-            <span className="Lookout-tile Lookout-tile--big" style={{ background: tileColor(this.monitor.id) }}>
-              {String(a.name).charAt(0).toUpperCase()}
-            </span>
-            <div className="Lookout-monitorTitle">
-              <h1 className="Lookout-heroTitle">{a.name}</h1>
-              <div className="Lookout-heroLead">
-                {target} · {typeLabel(a.type)} · {Math.round(a.interval / 60)} min
-              </div>
-            </div>
-            <div className="Lookout-heroActions">
-              <Button className="Button Lookout-ghost" loading={this.busy} onclick={this.togglePause.bind(this)}>
-                {a.paused
-                  ? app.translator.trans('ernestdefoe-lookout.forum.monitor.resume')
-                  : app.translator.trans('ernestdefoe-lookout.forum.monitor.pause')}
-              </Button>
-              <Button className="Button Lookout-ghost" onclick={this.remove.bind(this)}>
-                {app.translator.trans('ernestdefoe-lookout.forum.monitor.delete')}
-              </Button>
-            </div>
-          </div>
+          {this.heroHead(a)}
           <div className={'Lookout-statusChip Lookout-statusChip--' + s.kind}>
             <span className="Lookout-pulse" aria-hidden="true" />
             {s.label}
@@ -115,32 +89,9 @@ export default class MonitorPage extends Page {
 
   content(r: Row) {
     const a = r.attributes;
-    const days = certDays(a.certExpires);
     return (
       <div className="Lookout-dash">
-        {a.state === 'unverified' ? (
-          <div className="Lookout-panel Lookout-panel--warn">
-            <p>{app.translator.trans('ernestdefoe-lookout.forum.monitor.waiting_verify')}</p>
-            <Link className="Button" href={app.route('ernestdefoe-lookout.add')}>
-              {app.translator.trans('ernestdefoe-lookout.forum.add.step2')}
-            </Link>
-          </div>
-        ) : null}
-
-        {a.lastError && a.state !== 'up' ? (
-          <div className="Lookout-panel Lookout-panel--bad">
-            <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.what_we_saw')}</h2>
-            <p className="Lookout-saw">{a.lastDetail || a.lastError}</p>
-          </div>
-        ) : null}
-
-        {a.type === 'heartbeat' && a.heartbeatUrl ? (
-          <div className="Lookout-panel">
-            <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.heartbeat_url')}</h2>
-            <pre className="Lookout-pre">{a.heartbeatUrl}</pre>
-            <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.monitor.heartbeat_help', { url: a.heartbeatUrl })}</p>
-          </div>
-        ) : null}
+        {this.notices(a)}
 
         <div className="Lookout-split">
           <div className="Lookout-panel Lookout-chartPanel">
@@ -150,51 +101,10 @@ export default class MonitorPage extends Page {
             </div>
             {this.chart(a.series || [])}
           </div>
-          <div className="Lookout-side">
-            <div className="Lookout-panel">
-              <div className="Lookout-label">{app.translator.trans('ernestdefoe-lookout.forum.monitor.uptime')}</div>
-              <div className="Lookout-big">{a.uptime24h == null ? '—' : a.uptime24h + '%'}</div>
-              <Bars bars={a.bars} />
-            </div>
-            {days !== null ? (
-              <div className="Lookout-panel">
-                <div className="Lookout-label">{app.translator.trans('ernestdefoe-lookout.forum.monitor.cert')}</div>
-                <div className={'Lookout-big' + (days < 14 ? ' is-warn' : '')}>
-                  {app.translator.trans('ernestdefoe-lookout.forum.monitor.cert_days', { days })}
-                </div>
-                <div className="Lookout-meter">
-                  <span style={{ width: Math.max(2, Math.min(100, (days / 90) * 100)) + '%' }} className={days < 14 ? 'is-warn' : ''} />
-                </div>
-              </div>
-            ) : null}
-          </div>
+          {this.side(a)}
         </div>
 
-        <div className="Lookout-panel">
-          <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.incidents')}</h2>
-          {(a.incidents || []).length === 0 ? (
-            <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.monitor.no_incidents')}</p>
-          ) : (
-            (a.incidents as Record<string, any>[]).map((x) => {
-              const open = x.endedAt == null;
-              return (
-                <div className="Lookout-incident">
-                  <span className={'Lookout-dot Lookout-dot--' + (open ? 'down' : 'up')} />
-                  <span className="Lookout-incidentWhen">{new Date(x.startedAt * 1000).toLocaleString()}</span>
-                  <span className="Lookout-incidentWhat">{x.detail || x.error}</span>
-                  <span className="Lookout-incidentLen">
-                    {open ? app.translator.trans('ernestdefoe-lookout.forum.monitor.ongoing') : ago(Date.now() / 1000 - (x.endedAt - x.startedAt))}
-                  </span>
-                  <span className="Lookout-help">
-                    {x.confirmed
-                      ? app.translator.trans('ernestdefoe-lookout.forum.monitor.confirmed')
-                      : app.translator.trans('ernestdefoe-lookout.forum.monitor.one_location')}
-                  </span>
-                </div>
-              );
-            })
-          )}
-        </div>
+        {this.incidentList(a)}
       </div>
     );
   }
@@ -252,5 +162,116 @@ export default class MonitorPage extends Page {
     if (!this.monitor || !confirm(extractText(app.translator.trans('ernestdefoe-lookout.forum.monitor.delete_confirm')))) return;
     await api('DELETE', '/lookout-monitors/' + this.monitor.id);
     m.route.set(app.route('ernestdefoe-lookout.dashboard'));
+  }
+
+  notices(a: Record<string, any>) {
+    return (
+      <div className="Lookout-notices">
+        {a.state === 'unverified' ? (
+          <div className="Lookout-panel Lookout-panel--warn">
+            <p>{app.translator.trans('ernestdefoe-lookout.forum.monitor.waiting_verify')}</p>
+            <Link className="Button" href={app.route('ernestdefoe-lookout.add')}>
+              {app.translator.trans('ernestdefoe-lookout.forum.add.step2')}
+            </Link>
+          </div>
+        ) : null}
+
+        {a.lastError && a.state !== 'up' ? (
+          <div className="Lookout-panel Lookout-panel--bad">
+            <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.what_we_saw')}</h2>
+            <p className="Lookout-saw">{a.lastDetail || a.lastError}</p>
+          </div>
+        ) : null}
+
+        {a.type === 'heartbeat' && a.heartbeatUrl ? (
+          <div className="Lookout-panel">
+            <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.heartbeat_url')}</h2>
+            <pre className="Lookout-pre">{a.heartbeatUrl}</pre>
+            <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.monitor.heartbeat_help', { url: a.heartbeatUrl })}</p>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  side(a: Record<string, any>) {
+    const days = certDays(a.certExpires);
+    return (
+      <div className="Lookout-side">
+        <div className="Lookout-panel">
+          <div className="Lookout-label">{app.translator.trans('ernestdefoe-lookout.forum.monitor.uptime')}</div>
+          <div className="Lookout-big">{a.uptime24h == null ? '—' : a.uptime24h + '%'}</div>
+          <Bars bars={a.bars} />
+        </div>
+        {days !== null ? (
+          <div className="Lookout-panel">
+            <div className="Lookout-label">{app.translator.trans('ernestdefoe-lookout.forum.monitor.cert')}</div>
+            <div className={'Lookout-big' + (days < 14 ? ' is-warn' : '')}>
+              {app.translator.trans('ernestdefoe-lookout.forum.monitor.cert_days', { days })}
+            </div>
+            <div className="Lookout-meter">
+              <span style={{ width: Math.max(2, Math.min(100, (days / 90) * 100)) + '%' }} className={days < 14 ? 'is-warn' : ''} />
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  incidentList(a: Record<string, any>) {
+    return (
+      <div className="Lookout-panel">
+        <h2>{app.translator.trans('ernestdefoe-lookout.forum.monitor.incidents')}</h2>
+        {(a.incidents || []).length === 0 ? (
+          <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.monitor.no_incidents')}</p>
+        ) : (
+          (a.incidents as Record<string, any>[]).map((x) => {
+            const open = x.endedAt == null;
+            return (
+              <div className="Lookout-incident">
+                <span className={'Lookout-dot Lookout-dot--' + (open ? 'down' : 'up')} />
+                <span className="Lookout-incidentWhen">{new Date(x.startedAt * 1000).toLocaleString()}</span>
+                <span className="Lookout-incidentWhat">{x.detail || x.error}</span>
+                <span className="Lookout-incidentLen">
+                  {open ? app.translator.trans('ernestdefoe-lookout.forum.monitor.ongoing') : ago(Date.now() / 1000 - (x.endedAt - x.startedAt))}
+                </span>
+                <span className="Lookout-help">
+                  {x.confirmed
+                    ? app.translator.trans('ernestdefoe-lookout.forum.monitor.confirmed')
+                    : app.translator.trans('ernestdefoe-lookout.forum.monitor.one_location')}
+                </span>
+              </div>
+            );
+          })
+        )}
+      </div>
+    );
+  }
+
+  heroHead(a: Record<string, any>) {
+    const target = a.type === 'tcp' ? `${a.tcpHost}:${a.tcpPort}` : a.type === 'heartbeat' ? typeLabel('heartbeat') : a.url;
+    return (
+      <div className="Lookout-monitorHead">
+        <span className="Lookout-tile Lookout-tile--big" style={{ background: tileColor(this.monitor?.id ?? 0) }}>
+          {String(a.name).charAt(0).toUpperCase()}
+        </span>
+        <div className="Lookout-monitorTitle">
+          <h1 className="Lookout-heroTitle">{a.name}</h1>
+          <div className="Lookout-heroLead">
+            {target} · {typeLabel(a.type)} · {Math.round(a.interval / 60)} min
+          </div>
+        </div>
+        <div className="Lookout-heroActions">
+          <Button className="Button Lookout-ghost" loading={this.busy} onclick={this.togglePause.bind(this)}>
+            {a.paused
+              ? app.translator.trans('ernestdefoe-lookout.forum.monitor.resume')
+              : app.translator.trans('ernestdefoe-lookout.forum.monitor.pause')}
+          </Button>
+          <Button className="Button Lookout-ghost" onclick={this.remove.bind(this)}>
+            {app.translator.trans('ernestdefoe-lookout.forum.monitor.delete')}
+          </Button>
+        </div>
+      </div>
+    );
   }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout\Model;
 
-use Flarum\Database\ScopeVisibilityTrait;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One outage (written by the checker).
@@ -17,12 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $error
  * @property string|null $detail
  * @property bool $confirmed
- * @property-read Monitor|null $monitor
  */
 class Incident extends LookoutModel
 {
-    use ScopeVisibilityTrait;
-
     protected $table = 'lookout_incidents';
 
     public $timestamps = false;
@@ -33,10 +28,4 @@ class Incident extends LookoutModel
         'ended_at' => 'float',
         'confirmed' => 'boolean',
     ];
-
-    /** @return BelongsTo<Monitor, $this> */
-    public function monitor(): BelongsTo
-    {
-        return $this->belongsTo(Monitor::class);
-    }
 }

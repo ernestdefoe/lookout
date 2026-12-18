@@ -13,8 +13,8 @@ use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use Flarum\Foundation\ValidationException;
-use Flarum\User\Exception\PermissionDeniedException;
+use ErnestDefoe\Lookout\Support\Messages;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
 
@@ -26,8 +26,11 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  */
 class StatusPageResource extends AbstractDatabaseResource
 {
-    public function __construct(private readonly LookoutConfig $config)
-    {
+    public function __construct(
+        private readonly LookoutConfig $config,
+        private readonly Plan $plan,
+        private readonly Messages $messages,
+    ) {
     }
 
     private const RESERVED = ['hb', 'api', 'admin', 'health', 'lookout', 'status', 'assets', 'static', 'www', 'badge', 'login', 'about', 'help'];
@@ -53,8 +56,8 @@ class StatusPageResource extends AbstractDatabaseResource
         return [
             Endpoint\Index::make()->authenticated()->paginate(20, 50),
             Endpoint\Create::make()->authenticated()->can('ernestdefoe-lookout.use'),
-            Endpoint\Update::make()->authenticated(),
-            Endpoint\Delete::make()->authenticated(),
+            Endpoint\Update::make()->authenticated()->can('edit'),
+            Endpoint\Delete::make()->authenticated()->can('delete'),
         ];
     }
 
@@ -76,8 +79,10 @@ class StatusPageResource extends AbstractDatabaseResource
     public function creating(object $model, BaseContext $context): ?object
     {
         $actor = $context->getActor();
-        if (StatusPage::query()->where('user_id', $actor->id)->count() >= Plan::maxStatusPages($actor)) {
-            throw new ValidationException(['slug' => 'Your plan includes '.Plan::maxStatusPages($actor).' status page.']);
+        // a soft limit: counted before the insert
+        $max = $this->plan->maxStatusPages($actor);
+        if (StatusPage::query()->where('user_id', $actor->id)->count() >= $max) {
+            $this->messages->fail('slug', 'ernestdefoe-lookout.api.page_cap', ['max' => $max]);
         }
         $model->user_id = $actor->id;
         $model->created_at = Carbon::now();
@@ -88,18 +93,25 @@ class StatusPageResource extends AbstractDatabaseResource
     /** @param Context $context */
     public function updating(object $model, BaseContext $context): ?object
     {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
-        }
-
         return $this->check($model);
     }
 
-    /** @param Context $context */
-    public function deleting(object $model, BaseContext $context): void
+    /** Two pages taking one slug at the same instant: the unique index answers, as a message. */
+    public function createAction(object $model, BaseContext $context): object
     {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
+        try {
+            return parent::createAction($model, $context);
+        } catch (UniqueConstraintViolationException) {
+            $this->messages->fail('slug', 'ernestdefoe-lookout.api.slug_taken');
+        }
+    }
+
+    public function updateAction(object $model, BaseContext $context): object
+    {
+        try {
+            return parent::updateAction($model, $context);
+        } catch (UniqueConstraintViolationException) {
+            $this->messages->fail('slug', 'ernestdefoe-lookout.api.slug_taken');
         }
     }
 
@@ -108,7 +120,7 @@ class StatusPageResource extends AbstractDatabaseResource
     {
         $taken = StatusPage::query()->where('slug', $p->slug)->where('id', '!=', $p->id ?? 0)->exists();
         if ($taken) {
-            throw new ValidationException(['slug' => 'That address is taken. Try another.']);
+            $this->messages->fail('slug', 'ernestdefoe-lookout.api.slug_taken');
         }
         $ids = $p->monitorIds();
         if ($ids !== []) {

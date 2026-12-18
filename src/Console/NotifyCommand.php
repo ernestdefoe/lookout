@@ -56,19 +56,31 @@ class NotifyCommand extends Command
 
         $perUser = [];
         $sent = 0;
+        $done = [];
         foreach ($rows as $r) {
+            $done[] = Val::int($r->id);
             $monitorId = Val::int($r->monitor_id);
             $userId = Val::int($r->user_id);
             $event = Val::str($r->event);
             $monitor = $monitors->get($monitorId);
             $user = $users->get($userId);
             $perUser[$userId] = ($perUser[$userId] ?? 0) + 1;
-            if ($monitor instanceof Monitor && $user instanceof User && $perUser[$userId] <= 10 && in_array($event, AlertBlueprint::EVENTS, true)) {
+            // the monitor must still be this member's: an alert never reaches anyone else
+            if (! $monitor instanceof Monitor || ! $user instanceof User || $monitor->user_id !== $userId
+                || $perUser[$userId] > 10 || ! in_array($event, AlertBlueprint::EVENTS, true)) {
+                continue;
+            }
+            try {
                 $payload = Val::map(json_decode(Val::str($r->payload), true));
                 $notifications->sync(new AlertBlueprint($user, $monitor, $event, $payload, Val::float($r->created_at)), [$user]);
                 $sent++;
+            } catch (\Throwable $e) {
+                // one bad row must not block every alert after it: log it and move on (it is marked below)
+                $this->error('lookout: alert '.Val::int($r->id).' failed: '.$e->getMessage());
             }
-            $db->table('lookout_outbox')->where('id', Val::int($r->id))->update(['mail_at' => microtime(true)]);
+        }
+        foreach (array_chunk($done, 200) as $ids) {
+            $db->table('lookout_outbox')->whereIn('id', $ids)->update(['mail_at' => microtime(true)]);
         }
         $this->info("lookout: $sent alert(s) sent");
 

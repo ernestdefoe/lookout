@@ -21,6 +21,7 @@ class MonitorsTest extends TestCase
         $this->config('lookout', [
             'own_domains' => ['ernestdefoe.online', 'fbsfb.com'],
             'self_hosts' => ['ernestdefoe.online', 'showcase.ernestdefoe.online', 'fbsfb.com'],
+            'status_url' => 'https://uptime.ernestdefoe.online',
         ]);
         $this->prepareDatabase([
             'users' => [
@@ -123,6 +124,22 @@ class MonitorsTest extends TestCase
         $theirs = (int) $this->database()->table('lookout_monitors')->where('user_id', 3)->value('id');
         $this->assertSame(404, $this->send($this->request('GET', "/api/lookout-monitors/$theirs", ['authenticatedAs' => 2]))->getStatusCode());
         $this->assertSame(404, $this->send($this->request('DELETE', "/api/lookout-monitors/$theirs", ['authenticatedAs' => 2]))->getStatusCode());
+    }
+
+    #[Test]
+    public function a_member_who_loses_the_permission_cannot_rearm_monitors_but_can_delete_them(): void
+    {
+        $id = (string) $this->database()->table('lookout_monitors')->insertGetId([
+            'user_id' => 2, 'type' => 'http', 'name' => 'Mine', 'url' => 'https://a.customer.example.com/', 'interval_s' => 300,
+            'paused' => 1, 'created_at' => Carbon::now(), 'updated_at' => Carbon::now(),
+        ]);
+        $this->database()->table('group_permission')->where('permission', 'ernestdefoe-lookout.use')->delete();
+        $patch = $this->send($this->request('PATCH', "/api/lookout-monitors/$id", [
+            'authenticatedAs' => 2,
+            'json' => ['data' => ['type' => 'lookout-monitors', 'id' => $id, 'attributes' => ['paused' => false, 'url' => 'https://b.customer.example.com/']]],
+        ]));
+        $this->assertSame(403, $patch->getStatusCode());
+        $this->assertSame(204, $this->send($this->request('DELETE', "/api/lookout-monitors/$id", ['authenticatedAs' => 2]))->getStatusCode());
     }
 
     #[Test]

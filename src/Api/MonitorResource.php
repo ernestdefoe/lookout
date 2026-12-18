@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use ErnestDefoe\Lookout\LookoutConfig;
 use ErnestDefoe\Lookout\Model\Domain;
 use ErnestDefoe\Lookout\Model\Monitor;
+use ErnestDefoe\Lookout\Support\Messages;
 use ErnestDefoe\Lookout\Support\Plan;
 use ErnestDefoe\Lookout\Support\Stats;
 use ErnestDefoe\Lookout\Support\Targets;
@@ -15,7 +16,6 @@ use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use Flarum\Foundation\ValidationException;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
 
@@ -35,6 +35,8 @@ class MonitorResource extends AbstractDatabaseResource
         private readonly Stats $stats,
         private readonly Targets $targets,
         private readonly LookoutConfig $config,
+        private readonly Plan $plan,
+        private readonly Messages $messages,
     ) {
     }
 
@@ -69,9 +71,11 @@ class MonitorResource extends AbstractDatabaseResource
                 ->authenticated()
                 ->can('ernestdefoe-lookout.use'),
             Endpoint\Update::make()
-                ->authenticated(),
+                ->authenticated()
+                ->can('edit'),
             Endpoint\Delete::make()
-                ->authenticated(),
+                ->authenticated()
+                ->can('delete'),
         ];
     }
 
@@ -133,9 +137,10 @@ class MonitorResource extends AbstractDatabaseResource
     public function creating(object $model, BaseContext $context): ?object
     {
         $actor = $context->getActor();
-        $count = Monitor::query()->where('user_id', $actor->id)->count();
-        if ($count >= Plan::maxMonitors($actor)) {
-            throw new ValidationException(['name' => 'You’re using all '.Plan::maxMonitors($actor).' monitors on your plan. Remove one to add another.']);
+        // a soft limit: counted before the insert
+        $max = $this->plan->maxMonitors($actor);
+        if (Monitor::query()->where('user_id', $actor->id)->count() >= $max) {
+            $this->messages->fail('name', 'ernestdefoe-lookout.api.plan_full', ['max' => $max]);
         }
         $model->user_id = $actor->id;
         $model->created_at = Carbon::now();
@@ -146,19 +151,12 @@ class MonitorResource extends AbstractDatabaseResource
     /** @param Context $context */
     public function updating(object $model, BaseContext $context): ?object
     {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new \Flarum\User\Exception\PermissionDeniedException();
-        }
-
         return $this->prepare($model, $context);
     }
 
     /** @param Context $context */
     public function deleting(object $model, BaseContext $context): void
     {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new \Flarum\User\Exception\PermissionDeniedException();
-        }
         $db = $model->getConnection();
         foreach (['lookout_state', 'lookout_heartbeats', 'lookout_incidents', 'lookout_maintenance', 'lookout_checks', 'lookout_hourly'] as $table) {
             $db->table($table)->where('monitor_id', $model->id)->delete();
@@ -185,7 +183,7 @@ class MonitorResource extends AbstractDatabaseResource
     {
         $actor = $context->getActor();
         $staff = Plan::isStaff($actor);
-        $m->interval_s = max(Plan::minInterval($actor), $m->interval_s > 0 ? $m->interval_s : Plan::FREE_INTERVAL);
+        $m->interval_s = max($this->plan->minInterval($actor), $m->interval_s > 0 ? $m->interval_s : $this->plan->minInterval($actor));
         $m->timeout_s = $m->timeout_s > 0 ? $m->timeout_s : 15;
 
         if ($m->type === 'heartbeat') {
@@ -198,14 +196,14 @@ class MonitorResource extends AbstractDatabaseResource
         if ($m->type === 'tcp') {
             $problem = $this->targets->tcpProblem((string) $m->tcp_host, (int) $m->tcp_port);
             if ($problem !== null) {
-                throw new ValidationException(['tcpHost' => $problem]);
+                $this->messages->fail('tcpHost', $problem);
             }
             $m->url = '';
         } else {
             $m->url = trim((string) $m->url);
             $problem = $this->targets->urlProblem($m->url, $staff);
             if ($problem !== null) {
-                throw new ValidationException(['url' => $problem]);
+                $this->messages->fail('url', $problem);
             }
             if ($m->type === 'flarum') {
                 $m->keyword = null; // the Flarum check reads the API, not a keyword

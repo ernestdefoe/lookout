@@ -4,41 +4,43 @@ declare(strict_types=1);
 
 namespace ErnestDefoe\Lookout;
 
-use ErnestDefoe\Lookout\Model\LookoutModel;
 use Flarum\Foundation\AbstractServiceProvider;
 use Illuminate\Database\Capsule\Manager;
 
 /**
- * Registers the `lookout` database connection (Lookout's own database, the checker's) when
- * config.php has a "lookout" block, or config-lookout.php beside it returns one:
+ * Registers the `lookout` database connection that every Lookout model uses: Lookout's own
+ * database (the checker's) when config.php has a "lookout" block, or config-lookout.php beside it
+ * returns one:
  *
  *   ['host' => 'lookout-db-1', 'database' => 'lookout', 'username' => 'lookout_forum', 'password' => '…',
  *    'channel_key' => '<base64 32 bytes>', 'status_url' => 'https://uptime.ernestdefoe.online',
- *    'own_domains' => [...], 'self_hosts' => [...]]
+ *    'own_domains' => [...], 'self_hosts' => [...], 'limits' => [...]]
  *
- * Without it (tests, a plain install) the models use the forum's own connection and the migration
- * creates the tables there. Laravel connects lazily: nothing is opened until a Lookout page asks,
- * so normal forum pages pay nothing. Also binds the per-request Stats memo.
+ * Without it (tests, a plain install) `lookout` is the forum's own connection under another name,
+ * and the migration creates the tables there. Laravel connects lazily: nothing is opened until a
+ * Lookout page asks, so normal forum pages pay nothing.
  */
 class LookoutServiceProvider extends AbstractServiceProvider
 {
     public function register(): void
     {
         $this->container->singleton(LookoutConfig::class);
-        $this->container->singleton(Support\Stats::class);
+        $this->container->bind(Support\Stats::class);
 
         $this->container->extend(Manager::class, function (Manager $manager): Manager {
             $db = $this->container->make(LookoutConfig::class)->db();
             if ($db !== null) {
                 $manager->addConnection($db, 'lookout');
+            } else {
+                // same database and the very same connection object as the forum (one PDO, one transaction)
+                $config = $this->container->make('config');
+                $flarum = $config instanceof \Illuminate\Contracts\Config\Repository ? $config->get('database.connections.flarum') : null;
+                $manager->addConnection(is_array($flarum) ? $flarum : [], 'lookout');
+                $databases = $manager->getDatabaseManager();
+                $databases->extend('lookout', fn () => $databases->connection('flarum'));
             }
 
             return $manager;
         });
-    }
-
-    public function boot(LookoutConfig $config): void
-    {
-        LookoutModel::useConnection($config->separate() ? 'lookout' : null);
     }
 }

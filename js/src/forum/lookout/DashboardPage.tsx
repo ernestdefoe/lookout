@@ -108,59 +108,17 @@ export default class DashboardPage extends Page {
     const c = this.counts();
     const max = app.forum.attribute<number>('lookoutMaxMonitors');
     const minutes = Math.round(app.forum.attribute<number>('lookoutMinInterval') / 60);
-    const stat = (label: string, value: Mithril.Children, icon: string, mod: string) => (
-      <div className={'Lookout-stat Lookout-stat--' + mod}>
-        <span className="Lookout-statIcon">
-          <Icon name={icon} />
-        </span>
-        <div>
-          <div className="Lookout-statLabel">{label}</div>
-          <div className="Lookout-statValue">{value}</div>
-        </div>
-      </div>
-    );
 
     return (
       <div className="Lookout-dash">
-        <div className="Lookout-stats">
-          {stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_up')), c.up, 'fas fa-check', 'up')}
-          {stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_down')), c.down, 'fas fa-times', 'down')}
-          {stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_look')), c.look, 'fas fa-exclamation-triangle', 'warn')}
-          {stat(
-            extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_ms')),
-            c.ms === null ? '—' : c.ms + ' ms',
-            'fas fa-wave-square',
-            'info'
-          )}
-        </div>
+        {this.stats(c)}
 
         <div className="Lookout-sectionHead">
           <h2>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.title')}</h2>
           <span>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.plan', { used: ms.length, max, minutes })}</span>
         </div>
 
-        {ms.length === 0 ? (
-          <div className="Lookout-empty">
-            <Icon name="fas fa-binoculars" />
-            <h3>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.empty_title')}</h3>
-            <p>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.empty_text')}</p>
-            <Link className="Button Button--primary" href={app.route('ernestdefoe-lookout.add')}>
-              {app.translator.trans('ernestdefoe-lookout.forum.dashboard.add')}
-            </Link>
-          </div>
-        ) : (
-          <div className="Lookout-grid">
-            {ms.map((r) => this.card(r))}
-            {ms.length < max ? (
-              <Link className="Lookout-addCard" href={app.route('ernestdefoe-lookout.add')}>
-                <span className="Lookout-addIcon">
-                  <Icon name="fas fa-plus" />
-                </span>
-                {app.translator.trans('ernestdefoe-lookout.forum.dashboard.add_another', { used: ms.length, max })}
-              </Link>
-            ) : null}
-          </div>
-        )}
+        {this.monitorList(ms, max)}
 
         <div className="Lookout-footerRow">
           <Link className="Button" href={app.route('ernestdefoe-lookout.settings')}>
@@ -208,6 +166,61 @@ export default class DashboardPage extends Page {
           <strong>{meta}</strong>
         </div>
       </Link>
+    );
+  }
+
+  stat(label: string, value: Mithril.Children, icon: string, mod: string) {
+    return (
+      <div className={'Lookout-stat Lookout-stat--' + mod}>
+        <span className="Lookout-statIcon">
+          <Icon name={icon} />
+        </span>
+        <div>
+          <div className="Lookout-statLabel">{label}</div>
+          <div className="Lookout-statValue">{value}</div>
+        </div>
+      </div>
+    );
+  }
+
+  stats(c: ReturnType<DashboardPage['counts']>) {
+    return (
+      <div className="Lookout-stats">
+        {this.stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_up')), c.up, 'fas fa-check', 'up')}
+        {this.stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_down')), c.down, 'fas fa-times', 'down')}
+        {this.stat(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_look')), c.look, 'fas fa-exclamation-triangle', 'warn')}
+        {this.stat(
+          extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.stat_ms')),
+          c.ms === null ? '—' : c.ms + ' ms',
+          'fas fa-wave-square',
+          'info'
+        )}
+      </div>
+    );
+  }
+
+  monitorList(ms: Row[], max: number) {
+    return ms.length === 0 ? (
+      <div className="Lookout-empty">
+        <Icon name="fas fa-binoculars" />
+        <h3>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.empty_title')}</h3>
+        <p>{app.translator.trans('ernestdefoe-lookout.forum.dashboard.empty_text')}</p>
+        <Link className="Button Button--primary" href={app.route('ernestdefoe-lookout.add')}>
+          {app.translator.trans('ernestdefoe-lookout.forum.dashboard.add')}
+        </Link>
+      </div>
+    ) : (
+      <div className="Lookout-grid">
+        {ms.map((r) => this.card(r))}
+        {ms.length < max ? (
+          <Link className="Lookout-addCard" href={app.route('ernestdefoe-lookout.add')}>
+            <span className="Lookout-addIcon">
+              <Icon name="fas fa-plus" />
+            </span>
+            {app.translator.trans('ernestdefoe-lookout.forum.dashboard.add_another', { used: ms.length, max })}
+          </Link>
+        ) : null}
+      </div>
     );
   }
 }

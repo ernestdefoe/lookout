@@ -11,8 +11,8 @@ use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use Flarum\Foundation\ValidationException;
-use Flarum\User\Exception\PermissionDeniedException;
+use ErnestDefoe\Lookout\LookoutConfig;
+use ErnestDefoe\Lookout\Support\Messages;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
 
@@ -29,8 +29,12 @@ class ChannelResource extends AbstractDatabaseResource
     /** @var array<int, string> new webhook signing secrets, by model object id, for this response */
     private array $secrets = [];
 
-    public function __construct(private readonly SecretBox $box, private readonly Targets $targets)
-    {
+    public function __construct(
+        private readonly SecretBox $box,
+        private readonly Targets $targets,
+        private readonly Messages $messages,
+        private readonly LookoutConfig $config,
+    ) {
     }
 
     public function type(): string
@@ -54,8 +58,8 @@ class ChannelResource extends AbstractDatabaseResource
         return [
             Endpoint\Index::make()->authenticated()->paginate(20, 50),
             Endpoint\Create::make()->authenticated()->can('ernestdefoe-lookout.use'),
-            Endpoint\Update::make()->authenticated(),
-            Endpoint\Delete::make()->authenticated(),
+            Endpoint\Update::make()->authenticated()->can('edit'),
+            Endpoint\Delete::make()->authenticated()->can('delete'),
         ];
     }
 
@@ -78,19 +82,20 @@ class ChannelResource extends AbstractDatabaseResource
     public function creating(object $model, BaseContext $context): ?object
     {
         $actor = $context->getActor();
-        if (Channel::query()->where('user_id', $actor->id)->count() >= 10) {
-            throw new ValidationException(['url' => 'That’s the most alert channels one account can add.']);
+        // a soft limit: counted before the insert
+        if (Channel::query()->where('user_id', $actor->id)->count() >= $this->config->limit('channels')) {
+            $this->messages->fail('url', 'ernestdefoe-lookout.api.channel_cap');
         }
         $url = \ErnestDefoe\Lookout\Support\Val::str($model->getAttribute('pending_url'));
         $model->offsetUnset('pending_url');
         if ($model->type === 'discord') {
             if (preg_match('#^https://(?:ptb\.|canary\.)?(?:discord|discordapp)\.com/api/webhooks/\d{15,22}/[\w-]{20,100}$#', $url) !== 1) {
-                throw new ValidationException(['url' => 'Paste the webhook link from Discord: Server Settings → Integrations → Webhooks → Copy Webhook URL.']);
+                $this->messages->fail('url', 'ernestdefoe-lookout.api.discord_url');
             }
         } else {
-            $problem = str_starts_with($url, 'https://') ? $this->targets->urlProblem($url, false) : 'Webhooks must use https://.';
+            $problem = str_starts_with($url, 'https://') ? $this->targets->urlProblem($url, false) : 'ernestdefoe-lookout.api.webhook_https';
             if ($problem !== null) {
-                throw new ValidationException(['url' => $problem]);
+                $this->messages->fail('url', $problem);
             }
             $secret = bin2hex(random_bytes(24));
             $model->signing_secret_enc = $this->box->seal($secret);
@@ -102,24 +107,6 @@ class ChannelResource extends AbstractDatabaseResource
         $model->enabled = true;
 
         return $model;
-    }
-
-    /** @param Context $context */
-    public function updating(object $model, BaseContext $context): ?object
-    {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
-        }
-
-        return $model;
-    }
-
-    /** @param Context $context */
-    public function deleting(object $model, BaseContext $context): void
-    {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
-        }
     }
 
     public static function mask(string $url): string

@@ -133,6 +133,27 @@ ernestdefoe-lookout:
       heartbeat_missed: "{name}: no heartbeat arrived"
       ssl_expiring: "{name}: SSL certificate expires soon"
 
+  api:
+    url_full: Enter a full address, starting with https://
+    url_scheme: Only http:// and https:// addresses can be checked.
+    url_credentials: Leave the user name and password out of the address.
+    url_port: Websites can be checked on ports 80, 443, 8080 and 8443.
+    tcp_port25: Port 25 can’t be checked (it’s blocked for mail abuse). Use 465 or 587 for a mail server.
+    tcp_port_list: That port isn’t on the list we check.
+    host_domain: Enter a domain name, like forum.example.com.
+    host_ip: Use the site’s domain name, not an IP address.
+    host_public: That isn’t a public domain name.
+    host_own: "Sites on {forum}’s own domains can’t be added."
+    plan_full: "You’re using all {max} monitors on your plan. Remove one to add another."
+    domain_taken: You’ve already added that domain.
+    domain_cap: That’s the most domains one account can add.
+    check_wait: We just checked. Try again in half a minute.
+    channel_cap: That’s the most alert channels one account can add.
+    discord_url: "Paste the webhook link from Discord: Server Settings → Integrations → Webhooks → Copy Webhook URL."
+    webhook_https: Webhooks must use https://.
+    page_cap: "Your plan includes {max} status page(s)."
+    slug_taken: That address is taken. Try another.
+
   email:
     subject:
       down: "Down: {name}"

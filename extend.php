@@ -14,6 +14,7 @@ declare(strict_types=1);
  * autoload during boot and fatal every request while a deploy swaps composer's autoload map.
  */
 
+use ErnestDefoe\Lookout\Access\OwnerPolicy;
 use ErnestDefoe\Lookout\Access\ScopeOwn;
 use ErnestDefoe\Lookout\Api\ChannelResource;
 use ErnestDefoe\Lookout\Api\DomainResource;
@@ -61,6 +62,12 @@ return [
     (new Extend\ModelVisibility(Domain::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(Channel::class))->scope(ScopeOwn::class),
     (new Extend\ModelVisibility(StatusPage::class))->scope(ScopeOwn::class),
+
+    (new Extend\Policy())
+        ->modelPolicy(Monitor::class, OwnerPolicy::class)
+        ->modelPolicy(Domain::class, OwnerPolicy::class)
+        ->modelPolicy(Channel::class, OwnerPolicy::class)
+        ->modelPolicy(StatusPage::class, OwnerPolicy::class),
 
     // The subject is the recipient User (core's UserResource), never a Lookout model: see AlertBlueprint.
     (new Extend\Notification()) // standards-ok: the subject, User, has core's UserResource

@@ -12,7 +12,7 @@ use Flarum\Api\Schema;
 /** What the forum payload carries for Lookout. Permissions only: no Lookout query on any page. */
 class ForumFields
 {
-    public function __construct(private readonly LookoutConfig $config)
+    public function __construct(private readonly LookoutConfig $config, private readonly Plan $plan)
     {
     }
 
@@ -25,9 +25,9 @@ class ForumFields
             Schema\Boolean::make('lookoutStaff')
                 ->get(fn (object $f, Context $c): bool => Plan::isStaff($c->getActor())),
             Schema\Integer::make('lookoutMaxMonitors')
-                ->get(fn (object $f, Context $c): int => $c->getActor()->isGuest() ? Plan::FREE_MONITORS : Plan::maxMonitors($c->getActor())),
+                ->get(fn (object $f, Context $c): int => $this->plan->maxMonitors($c->getActor())),
             Schema\Integer::make('lookoutMinInterval')
-                ->get(fn (object $f, Context $c): int => Plan::minInterval($c->getActor())),
+                ->get(fn (object $f, Context $c): int => $this->plan->minInterval($c->getActor())),
             Schema\Str::make('lookoutStatusUrl')
                 ->get(fn (): string => $this->config->statusUrl()),
         ];

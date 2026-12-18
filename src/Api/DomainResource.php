@@ -11,8 +11,9 @@ use Flarum\Api\Context;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
-use Flarum\Foundation\ValidationException;
-use Flarum\User\Exception\PermissionDeniedException;
+use ErnestDefoe\Lookout\LookoutConfig;
+use ErnestDefoe\Lookout\Support\Messages;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Database\Eloquent\Builder;
 use Tobyz\JsonApiServer\Context as BaseContext;
 
@@ -28,8 +29,11 @@ use Tobyz\JsonApiServer\Context as BaseContext;
  */
 class DomainResource extends AbstractDatabaseResource
 {
-    public function __construct(private readonly Targets $targets)
-    {
+    public function __construct(
+        private readonly Targets $targets,
+        private readonly Messages $messages,
+        private readonly LookoutConfig $config,
+    ) {
     }
 
     public function type(): string
@@ -54,8 +58,8 @@ class DomainResource extends AbstractDatabaseResource
             Endpoint\Index::make()->authenticated()->defaultSort('domain')->paginate(50, 200),
             Endpoint\Show::make()->authenticated(),
             Endpoint\Create::make()->authenticated()->can('ernestdefoe-lookout.use'),
-            Endpoint\Update::make()->authenticated(),
-            Endpoint\Delete::make()->authenticated(),
+            Endpoint\Update::make()->authenticated()->can('edit'),
+            Endpoint\Delete::make()->authenticated()->can('delete'),
         ];
     }
 
@@ -73,7 +77,7 @@ class DomainResource extends AbstractDatabaseResource
                 }
                 // each check makes our verifier fetch the member's domain: at most one every 30 s
                 if ($d->checked_at !== null && $d->checked_at->gt(Carbon::now()->subSeconds(30))) {
-                    throw new ValidationException(['check' => 'We just checked. Try again in half a minute.']);
+                    $this->messages->fail('check', 'ernestdefoe-lookout.api.check_wait');
                 }
                 $d->status = 'pending';
                 $d->detail = null;
@@ -91,6 +95,16 @@ class DomainResource extends AbstractDatabaseResource
         ];
     }
 
+    /** Two adds of one domain at the same instant: the unique index answers, as a message. */
+    public function createAction(object $model, BaseContext $context): object
+    {
+        try {
+            return parent::createAction($model, $context);
+        } catch (UniqueConstraintViolationException) {
+            $this->messages->fail('domain', 'ernestdefoe-lookout.api.domain_taken');
+        }
+    }
+
     /** @param Context $context */
     public function creating(object $model, BaseContext $context): ?object
     {
@@ -100,13 +114,14 @@ class DomainResource extends AbstractDatabaseResource
         $domain = explode('/', $domain)[0];
         $problem = $this->targets->hostProblem($domain, false, false); // no one verifies our own domains, staff included
         if ($problem !== null) {
-            throw new ValidationException(['domain' => $problem]);
+            $this->messages->fail('domain', $problem);
         }
         if (Domain::query()->where('user_id', $actor->id)->where('domain', $domain)->exists()) {
-            throw new ValidationException(['domain' => 'You’ve already added that domain.']);
+            $this->messages->fail('domain', 'ernestdefoe-lookout.api.domain_taken');
         }
-        if (Domain::query()->where('user_id', $actor->id)->count() >= 25) {
-            throw new ValidationException(['domain' => 'That’s the most domains one account can add.']);
+        // a soft limit: counted before the insert
+        if (Domain::query()->where('user_id', $actor->id)->count() >= $this->config->limit('domains')) {
+            $this->messages->fail('domain', 'ernestdefoe-lookout.api.domain_cap');
         }
         $model->domain = $domain;
         $model->user_id = $actor->id;
@@ -118,21 +133,8 @@ class DomainResource extends AbstractDatabaseResource
     }
 
     /** @param Context $context */
-    public function updating(object $model, BaseContext $context): ?object
-    {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
-        }
-
-        return $model;
-    }
-
-    /** @param Context $context */
     public function deleting(object $model, BaseContext $context): void
     {
-        if ($model->user_id !== $context->getActor()->id) {
-            throw new PermissionDeniedException();
-        }
         // its monitors stop: they are no longer proven to be the member's
         $model->getConnection()->table('lookout_monitors')
             ->where('user_id', $model->user_id)->where('verify_domain', $model->domain)->where('staff', 0)

@@ -98,96 +98,15 @@ export default class SettingsPage extends Page {
         <div className="Lookout-panel">
           <h2>{app.translator.trans('ernestdefoe-lookout.forum.settings.channels')}</h2>
           <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.settings.channels_help')}</p>
-          {channels.map((c) => (
-            <div className="Lookout-channel">
-              <span className={'Lookout-kindIcon Lookout-kindIcon--' + (c.attributes.type === 'discord' ? 'discord' : 'http')}>
-                <Icon name={c.attributes.type === 'discord' ? 'fab fa-discord' : 'fas fa-link'} />
-              </span>
-              <div className="Lookout-channelText">
-                <strong>{c.attributes.label}</strong>
-                <span>{c.attributes.url}</span>
-              </div>
-              <Button className="Button Button--link" onclick={() => this.removeChannel(c)}>
-                {app.translator.trans('ernestdefoe-lookout.forum.settings.remove')}
-              </Button>
-            </div>
-          ))}
+          {channels.map((c) => this.channelRow(c))}
           {this.secret ? (
             <pre className="Lookout-pre">{app.translator.trans('ernestdefoe-lookout.forum.settings.secret_once', { secret: this.secret })}</pre>
           ) : null}
-          {this.newType ? (
-            <form className="Lookout-row" onsubmit={this.addChannel.bind(this)}>
-              <label className="Lookout-field">
-                <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.url')}</span>
-                <input className="FormControl" type="url" bidi={this.newUrl} required />
-              </label>
-              <Button type="submit" className="Button Button--primary">
-                {app.translator.trans('ernestdefoe-lookout.forum.settings.add')}
-              </Button>
-            </form>
-          ) : (
-            <div className="Lookout-actions">
-              <Button className="Button" icon="fab fa-discord" onclick={() => (this.newType = 'discord')}>
-                {app.translator.trans('ernestdefoe-lookout.forum.settings.add_discord')}
-              </Button>
-              <Button className="Button" icon="fas fa-link" onclick={() => (this.newType = 'webhook')}>
-                {app.translator.trans('ernestdefoe-lookout.forum.settings.add_webhook')}
-              </Button>
-            </div>
-          )}
+          {this.channelAdd()}
           {this.error ? <p className="Lookout-error">{this.error}</p> : null}
         </div>
 
-        <form className="Lookout-panel" onsubmit={this.savePage.bind(this)}>
-          <h2>{app.translator.trans('ernestdefoe-lookout.forum.settings.status_page')}</h2>
-          <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.settings.status_help')}</p>
-          <div className="Lookout-row">
-            <label className="Lookout-field">
-              <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.page_title')}</span>
-              <input className="FormControl" bidi={this.title} required maxlength={80} />
-            </label>
-            <label className="Lookout-field">
-              <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.slug')}</span>
-              <div className="Lookout-slug">
-                <span>{app.forum.attribute<string>('lookoutStatusUrl').replace(/^https?:\/\//, '')}/</span>
-                <input className="FormControl" bidi={this.slug} required pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" maxlength={40} />
-              </div>
-            </label>
-          </div>
-          <div className="Lookout-field">
-            <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.monitors_on_page')}</span>
-            <div className="Lookout-checks">
-              {this.monitors.map((r) => (
-                <label className="Lookout-check">
-                  <input
-                    type="checkbox"
-                    checked={this.chosen.includes(Number(r.id))}
-                    onchange={(e: Event) => {
-                      const id = Number(r.id);
-                      this.chosen = (e.target as HTMLInputElement).checked ? [...this.chosen, id] : this.chosen.filter((x) => x !== id);
-                    }}
-                  />
-                  {r.attributes.name}
-                </label>
-              ))}
-            </div>
-          </div>
-          <label className="Lookout-check">
-            <input type="checkbox" checked={this.isPublic} onchange={(e: Event) => (this.isPublic = (e.target as HTMLInputElement).checked)} />
-            {app.translator.trans('ernestdefoe-lookout.forum.settings.public')}
-          </label>
-          <div className="Lookout-actions">
-            <Button type="submit" className="Button Button--primary" loading={this.saving}>
-              {app.translator.trans('ernestdefoe-lookout.forum.settings.save')}
-            </Button>
-            {this.page?.attributes.isPublic ? (
-              <a className="Button" href={this.page.attributes.url} target="_blank" rel="noopener">
-                {this.page.attributes.url.replace(/^https?:\/\//, '')} <Icon name="fas fa-external-link-alt" />
-              </a>
-            ) : null}
-            {this.saved ? <span className="Lookout-ok">{app.translator.trans('ernestdefoe-lookout.forum.settings.saved')}</span> : null}
-          </div>
-        </form>
+        {this.statusPanel()}
       </div>
     );
   }
@@ -230,5 +149,106 @@ export default class SettingsPage extends Page {
     }
     this.saving = false;
     m.redraw();
+  }
+
+  channelRow(c: Row) {
+    return (
+      <div className="Lookout-channel">
+        <span className={'Lookout-kindIcon Lookout-kindIcon--' + (c.attributes.type === 'discord' ? 'discord' : 'http')}>
+          <Icon name={c.attributes.type === 'discord' ? 'fab fa-discord' : 'fas fa-link'} />
+        </span>
+        <div className="Lookout-channelText">
+          <strong>{c.attributes.label}</strong>
+          <span>{c.attributes.url}</span>
+        </div>
+        <Button className="Button Button--link" onclick={() => this.removeChannel(c)}>
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.remove')}
+        </Button>
+      </div>
+    );
+  }
+
+  channelAdd() {
+    return this.newType ? (
+      <form className="Lookout-row" onsubmit={this.addChannel.bind(this)}>
+        <label className="Lookout-field">
+          <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.url')}</span>
+          <input className="FormControl" type="url" bidi={this.newUrl} required />
+        </label>
+        <Button type="submit" className="Button Button--primary">
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.add')}
+        </Button>
+      </form>
+    ) : (
+      <div className="Lookout-actions">
+        <Button className="Button" icon="fab fa-discord" onclick={() => (this.newType = 'discord')}>
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.add_discord')}
+        </Button>
+        <Button className="Button" icon="fas fa-link" onclick={() => (this.newType = 'webhook')}>
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.add_webhook')}
+        </Button>
+      </div>
+    );
+  }
+
+  statusPanel() {
+    return (
+      <form className="Lookout-panel" onsubmit={this.savePage.bind(this)}>
+        <h2>{app.translator.trans('ernestdefoe-lookout.forum.settings.status_page')}</h2>
+        <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.settings.status_help')}</p>
+        <div className="Lookout-row">
+          <label className="Lookout-field">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.page_title')}</span>
+            <input className="FormControl" bidi={this.title} required maxlength={80} />
+          </label>
+          <label className="Lookout-field">
+            <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.slug')}</span>
+            <div className="Lookout-slug">
+              <span>{app.forum.attribute<string>('lookoutStatusUrl').replace(/^https?:\/\//, '')}/</span>
+              <input className="FormControl" bidi={this.slug} required pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" maxlength={40} />
+            </div>
+          </label>
+        </div>
+        {this.monitorChecks()}
+        <label className="Lookout-check">
+          <input type="checkbox" checked={this.isPublic} onchange={(e: Event) => (this.isPublic = (e.target as HTMLInputElement).checked)} />
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.public')}
+        </label>
+        <div className="Lookout-actions">
+          <Button type="submit" className="Button Button--primary" loading={this.saving}>
+            {app.translator.trans('ernestdefoe-lookout.forum.settings.save')}
+          </Button>
+          {this.page?.attributes.isPublic ? (
+            <a className="Button" href={this.page.attributes.url} target="_blank" rel="noopener">
+              {this.page.attributes.url.replace(/^https?:\/\//, '')} <Icon name="fas fa-external-link-alt" />
+            </a>
+          ) : null}
+          {this.saved ? <span className="Lookout-ok">{app.translator.trans('ernestdefoe-lookout.forum.settings.saved')}</span> : null}
+        </div>
+      </form>
+    );
+  }
+
+  monitorChecks() {
+    return (
+      <div className="Lookout-field">
+        <span>{app.translator.trans('ernestdefoe-lookout.forum.settings.monitors_on_page')}</span>
+        <div className="Lookout-checks">
+          {this.monitors.map((r) => (
+            <label className="Lookout-check">
+              <input
+                type="checkbox"
+                checked={this.chosen.includes(Number(r.id))}
+                onchange={(e: Event) => {
+                  const id = Number(r.id);
+                  this.chosen = (e.target as HTMLInputElement).checked ? [...this.chosen, id] : this.chosen.filter((x) => x !== id);
+                }}
+              />
+              {r.attributes.name}
+            </label>
+          ))}
+        </div>
+      </div>
+    );
   }
 }
