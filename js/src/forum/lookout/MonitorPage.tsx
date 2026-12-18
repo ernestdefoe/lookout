@@ -8,6 +8,7 @@ import Icon from 'flarum/common/components/Icon';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
+import SignInPrompt from './SignInPrompt';
 import Bars from './Bars';
 import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
 
@@ -20,7 +21,7 @@ export default class MonitorPage extends Page {
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
     this.bodyClass = 'App--lookout';
-    this.load();
+    if (app.session.user) this.load();
   }
 
   async load() {
@@ -36,6 +37,13 @@ export default class MonitorPage extends Page {
   }
 
   view() {
+    if (!app.session.user) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <SignInPrompt />
+        </PageStructure>
+      );
+    }
     if (this.missing) {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>

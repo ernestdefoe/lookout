@@ -7,6 +7,11 @@ ernestdefoe-lookout:
   forum:
     nav:
       lookout: Lookout
+    guest:
+      title: Know when your forum goes down
+      text: Lookout watches your forum or site and tells you the moment it stops answering, confirmed from two locations. It's free with an ernestdefoe.online account.
+      sign_up: Sign up
+      log_in: Log in
     dashboard:
       title: Your monitors
       live: "Live · updated {time}"

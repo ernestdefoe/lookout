@@ -9,7 +9,8 @@ export { default as extend } from './extend';
 app.initializers.add('ernestdefoe-lookout', () => {
   // "Lookout" in the sidebar for members who may use it (guests see a sign-up prompt on the page itself).
   extend('flarum/forum/components/IndexSidebar', 'navItems', function (items: ItemList<Mithril.Children>) {
-    if (!app.forum.attribute('lookoutCanUse')) return;
+    // members who may use it, and guests (the page invites them to sign up)
+    if (app.session.user && !app.forum.attribute('lookoutCanUse')) return;
     items.add(
       'ernestdefoe-lookout',
       <LinkButton href={app.route('ernestdefoe-lookout.dashboard')} icon="fas fa-binoculars">

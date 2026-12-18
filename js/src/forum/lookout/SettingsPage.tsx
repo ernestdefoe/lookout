@@ -9,6 +9,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
+import SignInPrompt from './SignInPrompt';
 import { api, list, type Row } from './api';
 
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
@@ -34,7 +35,7 @@ export default class SettingsPage extends Page {
     app.history.push('lookout-settings', extractText(app.translator.trans('ernestdefoe-lookout.forum.settings.title')));
     app.setTitle(extractText(app.translator.trans('ernestdefoe-lookout.forum.settings.title')));
     this.bodyClass = 'App--lookout';
-    this.load();
+    if (app.session.user) this.load();
   }
 
   async load() {
@@ -64,6 +65,13 @@ export default class SettingsPage extends Page {
   }
 
   view() {
+    if (!app.session.user) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <SignInPrompt />
+        </PageStructure>
+      );
+    }
     return (
       <PageStructure className="LookoutPage" hero={() => this.hero()} sidebar={() => <IndexSidebar />} loading={this.channels === null}>
         {this.channels === null ? <LoadingIndicator /> : this.content(this.channels)}

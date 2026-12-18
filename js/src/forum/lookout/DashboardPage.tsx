@@ -7,6 +7,7 @@ import Link from 'flarum/common/components/Link';
 import Icon from 'flarum/common/components/Icon';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
+import SignInPrompt from './SignInPrompt';
 import Ring from './Ring';
 import Bars from './Bars';
 import { list, stateOf, tileColor, ago, type Row, typeLabel } from './api';
@@ -22,9 +23,9 @@ export default class DashboardPage extends Page {
     app.history.push('lookout', extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.title')));
     app.setTitle(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.title')));
     this.bodyClass = 'App--lookout';
-    this.load();
+    if (app.session.user) this.load();
     // refresh while the tab is visible; checks land every minute or more
-    this.timer = window.setInterval(() => document.visibilityState === 'visible' && this.load(), 60000);
+    this.timer = window.setInterval(() => app.session.user && document.visibilityState === 'visible' && this.load(), 60000);
   }
 
   onremove(vnode: Mithril.VnodeDOM) {
@@ -39,6 +40,13 @@ export default class DashboardPage extends Page {
   }
 
   view() {
+    if (!app.session.user) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <SignInPrompt />
+        </PageStructure>
+      );
+    }
     return (
       <PageStructure className="LookoutPage" hero={() => this.hero()} sidebar={() => <IndexSidebar />} loading={this.monitors === null}>
         {this.monitors === null ? <LoadingIndicator /> : this.content(this.monitors)}

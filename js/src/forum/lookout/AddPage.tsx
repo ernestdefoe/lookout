@@ -8,6 +8,7 @@ import Icon from 'flarum/common/components/Icon';
 import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
+import SignInPrompt from './SignInPrompt';
 import { api, list, guessDomain, hostOf, type Row, typeLabel, METHOD_LABEL } from './api';
 
 type Kind = 'flarum' | 'http' | 'tcp' | 'heartbeat';
@@ -47,6 +48,13 @@ export default class AddPage extends Page {
   }
 
   view() {
+    if (!app.session.user) {
+      return (
+        <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>
+          <SignInPrompt />
+        </PageStructure>
+      );
+    }
     return (
       <PageStructure className="LookoutPage" hero={() => this.hero()} sidebar={() => <IndexSidebar />}>
         <div className="Lookout-form">{this.created ? this.verifyStep() : this.whatStep()}</div>
