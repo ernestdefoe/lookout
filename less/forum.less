@@ -159,8 +159,9 @@ html:not(#x-hi) .Button.Lookout-go { background: @lk-up; color: #052e14; font-we
 .Lookout-slug { display: flex; align-items: center; gap: 6px; min-width: 0; > span { color: var(--muted-color); font-size: 13px; white-space: nowrap; } input { min-width: 0; } }
 .Lookout-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .Lookout-check { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--text-color); }
-.Lookout-channel { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--control-bg); min-width: 0; }
-.Lookout-channelText { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; span { color: var(--muted-color); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+// wraps: on a phone the buttons drop below the text instead of covering it (relay rows carry three)
+.Lookout-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--control-bg); min-width: 0; }
+.Lookout-channelText { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; strong { overflow-wrap: anywhere; } span { color: var(--muted-color); font-size: 13px; overflow-wrap: anywhere; } }
 
 // --- monitor page ---
 .Lookout-split { display: flex; flex-wrap: wrap; gap: 20px; > .Lookout-chartPanel { flex: 999 1 460px; } > .Lookout-side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; min-width: 0; } }
