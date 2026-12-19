@@ -8,6 +8,7 @@ import Icon from 'flarum/common/components/Icon';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import { notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Ring from './Ring';
 import Bars from './Bars';
@@ -49,6 +50,7 @@ export default class DashboardPage extends Page {
   }
 
   view() {
+    if (notOpen()) return NotOpenPage();
     if (!app.session.user) {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>

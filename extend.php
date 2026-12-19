@@ -85,6 +85,9 @@ return [
     (new Extend\Notification()) // standards-ok: the subject, User, has core's UserResource
         ->type(AlertBlueprint::class, ['alert', 'email']),
 
+    (new Extend\Settings())
+        ->default('ernestdefoe-lookout.open', true),
+
     (new Extend\Console())
         ->command(NotifyCommand::class)
         ->schedule(NotifyCommand::class, function (\Illuminate\Console\Scheduling\Event $event): void {

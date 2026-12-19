@@ -9,6 +9,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import { notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Bars from './Bars';
 import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
@@ -40,6 +41,7 @@ export default class MonitorPage extends Page {
   }
 
   view() {
+    if (notOpen()) return NotOpenPage();
     if (!app.session.user) {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>

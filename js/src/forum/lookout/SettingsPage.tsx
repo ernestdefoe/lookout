@@ -10,6 +10,7 @@ import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
+import { notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import RelaysPanel from './RelaysPanel';
 import { api, list, type Row } from './api';
@@ -77,6 +78,7 @@ export default class SettingsPage extends Page {
   }
 
   view() {
+    if (notOpen()) return NotOpenPage();
     if (!app.session.user) {
       return (
         <PageStructure className="LookoutPage" sidebar={() => <IndexSidebar />}>

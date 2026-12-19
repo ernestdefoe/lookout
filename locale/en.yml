@@ -1,5 +1,8 @@
 ernestdefoe-lookout:
   admin:
+    settings:
+      open: Open to members and guests
+      open_help: Off keeps Lookout hidden (no sidebar link, pages say not found) from everyone without the Use Lookout permission, for example before a launch.
     permissions:
       use: Use Lookout (uptime monitoring)
       staff: Lookout staff (our own sites, no plan limits)
