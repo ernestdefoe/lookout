@@ -17,8 +17,7 @@ class ForumFields
         private readonly LookoutConfig $config,
         private readonly Plan $plan,
         private readonly SettingsRepositoryInterface $settings,
-    )
-    {
+    ) {
     }
 
     /** @return list<Schema\Attribute> */
