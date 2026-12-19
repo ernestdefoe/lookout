@@ -136,6 +136,7 @@ class RelayResource extends AbstractDatabaseResource
         $relay->key_id = $keyId;
         $relay->secret_sealed = $this->box->seal($secret);
         $relay->status = $relay->status === 'revoked' ? 'revoked' : 'pending';
+        $relay->last_hello_at = null; // the checker greets it within a minute, not at the next hourly round
         $this->keys[spl_object_id($relay)] = "lr1_{$keyId}_{$secret}";
     }
 
@@ -144,6 +145,10 @@ class RelayResource extends AbstractDatabaseResource
         if ($relay->status === 'revoked' || $wanted === 'revoked') {
             // only staff revoke, and a revoked relay stays revoked (the owner may delete it)
             return Plan::isStaff($context->getActor()) || $relay->status === 'revoked' ? 'revoked' : $relay->status;
+        }
+
+        if ($wanted !== 'off' && $relay->status === 'off') {
+            $relay->last_hello_at = null; // switched back on: greeted within a minute
         }
 
         return $wanted === 'off' ? 'off' : ($relay->status === 'off' ? 'pending' : $relay->status);
