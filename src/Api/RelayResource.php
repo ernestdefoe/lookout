@@ -77,6 +77,7 @@ class RelayResource extends AbstractDatabaseResource
             // a new key at once: the old one stops working on the checker's next reload (seconds)
             Schema\Boolean::make('rotate')->writable()->get(fn (): bool => false)
                 ->set(fn (Relay $r, bool $value) => $value ? $this->newKey($r) : null),
+            Schema\Boolean::make('test'),
             Schema\Boolean::make('mine')->get(fn (Relay $r, Context $context): bool => $r->user_id === $context->getActor()->id),
             Schema\Str::make('country')->nullable(),
             Schema\Integer::make('votes'),
@@ -119,6 +120,9 @@ class RelayResource extends AbstractDatabaseResource
 
         $model->url = $url;
         $model->user_id = $actor->id;
+        // one of our own forums (dev, showcase) offered by staff: a test relay. The checker greets it
+        // and sends it jobs so its admin page can be tried, but never counts its votes.
+        $model->test = $staff && $this->targets->isSelfHost($host);
         $this->newKey($model);
 
         return $model;

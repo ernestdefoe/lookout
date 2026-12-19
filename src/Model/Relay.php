@@ -17,7 +17,8 @@ use Flarum\Database\ScopeVisibilityTrait;
  * @property string $key_id
  * @property string $secret_sealed
  * @property string|null $country
- * @property string $status  pending | active | failing | dropped | off
+ * @property string $status  pending | active | failing | dropped | off | revoked
+ * @property bool $test  a staff relay on one of our own forums: greeted and asked, never counted
  * @property int $votes
  * @property int $disagreements
  * @property \Carbon\CarbonInterface|null $last_hello_at
@@ -34,6 +35,7 @@ class Relay extends LookoutModel
         'user_id' => 'integer',
         'votes' => 'integer',
         'disagreements' => 'integer',
+        'test' => 'boolean',
         'last_hello_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',

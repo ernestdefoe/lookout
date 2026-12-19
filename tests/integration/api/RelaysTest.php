@@ -155,4 +155,12 @@ class RelaysTest extends TestCase
         $this->assertSame(201, $r->getStatusCode(), (string) $r->getBody());
         $this->assertFalse($this->json($r)['data']['attributes']['community']);
     }
+
+    #[Test]
+    public function staff_offering_one_of_our_own_forums_get_a_test_relay(): void
+    {
+        $r = $this->json($this->add(3, 'https://ernestdefoe.online'));
+        $this->assertTrue($r['data']['attributes']['test'] ?? null, (string) json_encode($r));
+        $this->assertFalse($this->json($this->add(2, 'https://forum.customer.example.com'))['data']['attributes']['test'], 'a member relay never is');
+    }
 }

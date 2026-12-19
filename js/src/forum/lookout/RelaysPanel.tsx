@@ -71,6 +71,7 @@ export default class RelaysPanel extends Component {
             {(STATUS[a.status] || STATUS.pending)()}
             {where}
             {a.status === 'failing' && a.lastError ? ' · ' + a.lastError : ''}
+            {a.test ? ' · ' + extractText(app.translator.trans('ernestdefoe-lookout.forum.relays.test')) : ''}
           </span>
         </div>
         {a.mine && a.status !== 'revoked' ? (

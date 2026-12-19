@@ -22,6 +22,7 @@ ernestdefoe-lookout:
       turn_off: Turn off
       new_key: New key
       revoke: Revoke
+      test: "test relay (one of our own forums: never counted as a second opinion)"
       status:
         pending: Waiting for your forum to answer
         active: Helping
