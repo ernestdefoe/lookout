@@ -166,6 +166,11 @@ ernestdefoe-lookout:
       heartbeat_missed: "{name}: no heartbeat arrived"
       ssl_expiring: "{name}: SSL certificate expires soon"
 
+  lib:
+    gdpr:
+      export_description: "Your Lookout monitors, verified domains, alert places (masked), status pages, community-check forums and incidents."
+      delete_description: "All of your Lookout data is deleted: monitors and their history, domains, alert places, status pages and community-check forums. Lookout stops checking your sites."
+
   api:
     url_full: Enter a full address, starting with https://
     url_scheme: Only http:// and https:// addresses can be checked.

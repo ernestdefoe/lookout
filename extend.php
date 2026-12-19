@@ -26,8 +26,11 @@ use ErnestDefoe\Lookout\Api\RelayResource;
 use ErnestDefoe\Lookout\Api\StatusPageResource;
 use ErnestDefoe\Lookout\Console\NotifyCommand;
 use ErnestDefoe\Lookout\Console\PlansCommand;
+use ErnestDefoe\Lookout\Console\PruneCommand;
+use ErnestDefoe\Lookout\Gdpr\LookoutData;
 use ErnestDefoe\Lookout\Http\LookoutUnavailable;
 use ErnestDefoe\Lookout\Listener\ApplyPlanOnGroupsChanged;
+use ErnestDefoe\Lookout\Listener\ForgetDeletedMember;
 use ErnestDefoe\Lookout\LookoutServiceProvider;
 use ErnestDefoe\Lookout\Model\Channel;
 use ErnestDefoe\Lookout\Model\Domain;
@@ -99,7 +102,20 @@ return [
             $event->hourly()->withoutOverlapping();
         }),
 
+    (new Extend\Console())
+        ->command(PruneCommand::class)
+        ->schedule(PruneCommand::class, function (\Illuminate\Console\Scheduling\Event $event): void {
+            $event->daily()->withoutOverlapping();
+        }),
+
     (new Extend\Event())
-        ->listen(\Flarum\User\Event\GroupsChanged::class, ApplyPlanOnGroupsChanged::class),
+        ->listen(\Flarum\User\Event\GroupsChanged::class, ApplyPlanOnGroupsChanged::class)
+        ->listen(\Flarum\User\Event\Deleted::class, ForgetDeletedMember::class),
+
+    // A member's Lookout data in their flarum/gdpr export, and erased with them (optional extension).
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('flarum-gdpr', fn () => [
+            (new \Flarum\Gdpr\Extend\UserData())->addType(LookoutData::class),
+        ]),
 
 ];

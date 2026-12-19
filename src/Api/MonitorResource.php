@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use ErnestDefoe\Lookout\LookoutConfig;
 use ErnestDefoe\Lookout\Model\Domain;
 use ErnestDefoe\Lookout\Model\Monitor;
+use ErnestDefoe\Lookout\Support\MemberData;
 use ErnestDefoe\Lookout\Support\Messages;
 use ErnestDefoe\Lookout\Support\Plan;
 use ErnestDefoe\Lookout\Support\Stats;
@@ -37,6 +38,7 @@ class MonitorResource extends AbstractDatabaseResource
         private readonly LookoutConfig $config,
         private readonly Plan $plan,
         private readonly Messages $messages,
+        private readonly MemberData $memberData,
     ) {
     }
 
@@ -173,10 +175,7 @@ class MonitorResource extends AbstractDatabaseResource
     /** @param Context $context */
     public function deleting(object $model, BaseContext $context): void
     {
-        $db = $model->getConnection();
-        foreach (['lookout_state', 'lookout_heartbeats', 'lookout_incidents', 'lookout_maintenance', 'lookout_checks', 'lookout_hourly', 'lookout_relay_votes'] as $table) {
-            $db->table($table)->where('monitor_id', $model->id)->delete();
-        }
+        $this->memberData->forgetMonitors([(int) $model->id]);
     }
 
     /** @param Context $context */

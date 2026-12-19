@@ -14,6 +14,10 @@ sends alerts: it never changes anything on your site.
 1-minute checks and 5 status pages. If Pro ends, the extra monitors are paused and checks slow to 5 minutes;
 nothing is deleted, and it all comes back when Pro does.
 
+**Your data:** deleting your account deletes everything you had in Lookout, and the checker stops checking
+your sites within 30 seconds. With flarum/gdpr enabled, your Lookout data is part of your data export and is
+erased with you. A daily `lookout:prune` (Flarum's scheduler) purges hourly totals after 400 days.
+
 ## What this package is
 
 This is the **forum side of the hosted Lookout service** on ernestdefoe.online: the pages where members add
