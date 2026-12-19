@@ -10,7 +10,7 @@ import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
-import { notOpen, NotOpenPage } from './NotOpen';
+import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import RelaysPanel from './RelaysPanel';
 import { api, list, type Row } from './api';
@@ -35,6 +35,7 @@ export default class SettingsPage extends Page {
 
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
+    if (closedPage()) return;
     app.history.push('lookout-settings', extractText(app.translator.trans('ernestdefoe-lookout.forum.settings.title')));
     app.setTitle(extractText(app.translator.trans('ernestdefoe-lookout.forum.settings.title')));
     this.bodyClass = 'App--lookout';

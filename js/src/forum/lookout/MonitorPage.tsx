@@ -9,7 +9,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
-import { notOpen, NotOpenPage } from './NotOpen';
+import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Bars from './Bars';
 import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
@@ -23,6 +23,7 @@ export default class MonitorPage extends Page {
 
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
+    if (closedPage()) return;
     this.bodyClass = 'App--lookout';
     if (app.session.user) this.load();
   }

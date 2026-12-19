@@ -9,7 +9,7 @@ import extractText from 'flarum/common/utils/extractText';
 import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
-import { notOpen, NotOpenPage } from './NotOpen';
+import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import { api, list, guessDomain, hostOf, type Row, typeLabel, METHOD_LABEL } from './api';
 
 type Kind = 'flarum' | 'http' | 'tcp' | 'heartbeat';
@@ -39,6 +39,7 @@ export default class AddPage extends Page {
 
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
+    if (closedPage()) return;
     app.history.push('lookout-add', extractText(app.translator.trans('ernestdefoe-lookout.forum.add.title')));
     app.setTitle(extractText(app.translator.trans('ernestdefoe-lookout.forum.add.title')));
     this.bodyClass = 'App--lookout';

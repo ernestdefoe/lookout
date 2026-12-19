@@ -8,7 +8,7 @@ import Icon from 'flarum/common/components/Icon';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 import SignInPrompt from './SignInPrompt';
-import { notOpen, NotOpenPage } from './NotOpen';
+import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Ring from './Ring';
 import Bars from './Bars';
@@ -22,6 +22,7 @@ export default class DashboardPage extends Page {
 
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
+    if (closedPage()) return;
     app.history.push('lookout', extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.title')));
     app.setTitle(extractText(app.translator.trans('ernestdefoe-lookout.forum.dashboard.title')));
     this.bodyClass = 'App--lookout';
