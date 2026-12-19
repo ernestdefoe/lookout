@@ -66,7 +66,10 @@ class RelaysTest extends TestCase
 
         $row = $this->database()->table('lookout_relays')->first();
         $this->assertNotNull($row);
-        $this->assertStringNotContainsString(explode('_', $a['relayKey'])[2], (string) $row->secret_sealed, 'the secret is stored sealed');
+        // the secret itself may contain "_" (base64url), so cut it by position: lr1_ + 12-hex id + _
+        $secret = substr($a['relayKey'], strlen('lr1_') + 12 + 1);
+        $this->assertSame(43, strlen($secret));
+        $this->assertStringNotContainsString($secret, (string) $row->secret_sealed, 'the secret is stored sealed');
 
         $list = $this->json($this->send($this->request('GET', '/api/lookout-relays', ['authenticatedAs' => 2])));
         $this->assertArrayNotHasKey('relayKey', $list['data'][0]['attributes'], 'never shown again');
