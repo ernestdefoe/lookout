@@ -211,7 +211,7 @@ ernestdefoe-lookout:
       down_one_location: "{name} ({where}) stopped answering properly. Our second location didn’t answer, so this was seen from one place only."
       recovered: "{name} ({where}) is answering again."
       degraded: "{name} ({where}) answers over IPv4 but not over IPv6. Visitors on IPv6 may not reach it."
-      blocked: "{name} ({where}) is asking our checker for a browser challenge, so we can’t tell whether it’s up. Allow-list LookoutBot in your firewall."
+      blocked: "{name} ({where}) is refusing our checker or asking it for a browser challenge, so we can’t tell whether it’s up. We’ll check less often until it lets us through. Allow-list LookoutBot in your firewall."
       unblocked: "{name} ({where}) lets our checks through again."
       heartbeat_missed: "{name} didn’t ping us in time. The job that sends it may have stopped."
       ssl_expiring: "The SSL certificate for {name} ({where}) expires soon."
