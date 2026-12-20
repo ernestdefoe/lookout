@@ -6,13 +6,14 @@ namespace ErnestDefoe\Lookout\Gdpr;
 
 use ErnestDefoe\Lookout\Support\MemberData;
 use Flarum\Gdpr\Data\Type;
+use Illuminate\Container\Container;
 
 /**
  * flarum/gdpr data type: a member's Lookout data in their export, and erased with their account.
  * Registered only while flarum/gdpr is enabled (extend.php, Extend\Conditional).
  *
  * flarum/gdpr builds each type with `new` and fixed arguments, so MemberData can't be injected:
- * it is resolved from the container here, as core's own Type::staticTranslator() does.
+ * memberData() resolves it from the container, the same way gdpr's own Type::staticTranslator() does.
  */
 class LookoutData extends Type
 {
@@ -43,7 +44,7 @@ class LookoutData extends Type
 
     public function export(): ?array
     {
-        $data = resolve(MemberData::class)->export((int) $this->user->id);
+        $data = self::memberData()->export((int) $this->user->id);
         $files = [];
         foreach ($data as $name => $rows) {
             if ($rows !== []) {
@@ -62,6 +63,11 @@ class LookoutData extends Type
 
     public function delete(): void
     {
-        resolve(MemberData::class)->erase((int) $this->user->id);
+        self::memberData()->erase((int) $this->user->id);
+    }
+
+    private static function memberData(): MemberData
+    {
+        return Container::getInstance()->make(MemberData::class);
     }
 }
