@@ -44,7 +44,7 @@ html:not(#x-hi) .Button.Lookout-heroButton { background: #fff; color: @lk-hero; 
 
 .Lookout-steps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .Lookout-step {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 8px; padding-block: 6px; padding-inline: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
   &--on { background: #fff; color: @lk-hero; .Lookout-stepNum { background: @lk-hero; color: #fff; } }
   &--done { background: @lk-up; color: #052e14; .Lookout-stepNum { background: #052e14; color: @lk-up; } }
   &--off { background: #2c2e33; color: #c9ccd1; .Lookout-stepNum { background: #3d4044; color: #fff; } }
@@ -123,7 +123,7 @@ html:not(#x-hi) a.Lookout-addCard {
 // --- forms ---
 .Lookout-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .Lookout-kind {
-  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; text-align: left; cursor: pointer; min-height: 44px;
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; text-align: start; cursor: pointer; min-height: 44px;
   background: var(--body-bg); color: var(--text-color); border: 2px solid var(--control-bg); font: inherit;
   &.is-on { border-color: #7c3aed; box-shadow: 0 8px 20px rgba(124, 58, 237, .18); }
 }
@@ -167,7 +167,7 @@ html:not(#x-hi) .Button.Lookout-go { background: @lk-up; color: #052e14; font-we
 .Lookout-split { display: flex; flex-wrap: wrap; gap: 20px; > .Lookout-chartPanel { flex: 999 1 460px; } > .Lookout-side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; min-width: 0; } }
 .Lookout-chart { width: 100%; height: 170px; display: block; }
 .Lookout-chartFail { fill: fade(@lk-down, 22%); }
-.Lookout-median { text-align: right; color: var(--muted-color); font-size: 13px; strong { color: var(--text-color); font-size: 20px; } }
+.Lookout-median { text-align: end; color: var(--muted-color); font-size: 13px; strong { color: var(--text-color); font-size: 20px; } }
 .Lookout-label { color: var(--muted-color); font-size: 13px; font-weight: 600; }
 .Lookout-big { font-size: 26px; font-weight: 800; color: var(--text-color); margin-bottom: 10px; &.is-warn { color: #d97706; } }
 .Lookout-meter { height: 8px; border-radius: 99px; background: var(--control-bg); overflow: hidden; span { display: block; height: 100%; border-radius: 99px; background: @lk-up; &.is-warn { background: @lk-warn; } } }
@@ -186,3 +186,8 @@ html:not(#x-hi) .Button.Lookout-go { background: @lk-up; color: #052e14; font-we
   .Lookout-statValue { font-size: 22px; }
 }
 .Lookout-notices { display: flex; flex-direction: column; gap: 20px; &:empty { display: none; } }
+
+// Right-to-left: the start arrow points the reading direction.
+.Lookout-go:dir(rtl) .fa-arrow-right {
+  transform: scaleX(-1);
+}
