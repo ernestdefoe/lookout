@@ -7,12 +7,14 @@
 @lk-down: #f43f5e;
 @lk-warn: #f59e0b;
 @lk-hero: #17181b;
+@lk-hero-ink: #f2f2f3;      // hero text
+@lk-hero-soft: #c9ccd1;     // hero secondary text (11.0:1 on @lk-hero; ink 15.9:1)
 
 .App--lookout .Hero { display: none; }
 
 .Lookout-hero {
   background: @lk-hero;
-  color: #f2f2f3;
+  color: @lk-hero-ink;
   padding: 30px 0 78px;
   margin-bottom: -50px;
 
@@ -20,10 +22,21 @@
 
   .container { position: relative; }
 }
+// A breadcrumb bar (our Waymark) renders between the hero and the content, so the hero's negative
+// bottom margin puts it on the dark band: it takes the hero's ink, never the theme's (dark-on-dark
+// in light themes otherwise). html:not(#x-hi) beats link-recolouring themes.
+html:not(#x-hi) .LookoutPage .Page-hero + .Waymark {
+  color: @lk-hero-soft;
+  .Waymark-link, .Waymark-moreButton { color: @lk-hero-soft; }
+  .Waymark-link:hover, .Waymark-link:focus, .Waymark-moreButton:hover, .Waymark-moreButton:focus-visible { color: @lk-hero-ink; }
+  .Waymark-current, .Waymark-current--section { color: @lk-hero-ink; }
+  .Waymark-list > li + li::before { color: @lk-hero-soft; }
+}
+
 .Lookout-heroInner { display: flex; flex-wrap: wrap; align-items: center; gap: 30px; }
 .Lookout-heroText { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .Lookout-heroTitle { margin: 0; color: #fff; font-size: clamp(26px, 4vw, 38px); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; }
-.Lookout-heroLead { margin: 0; color: #c9ccd1; font-size: 15px; line-height: 1.55; max-width: 620px; overflow-wrap: anywhere; }
+.Lookout-heroLead { margin: 0; color: @lk-hero-soft; font-size: 15px; line-height: 1.55; max-width: 620px; overflow-wrap: anywhere; }
 html:not(#x-hi) .Lookout-back { color: #c9ccd1; font-size: 14px; text-decoration: none; display: inline-block; margin-bottom: 12px; }
 html:not(#x-hi) .Lookout-back:hover { color: #fff; }
 html:not(#x-hi) .Button.Lookout-heroButton { background: #fff; color: @lk-hero; font-weight: 700; border-radius: 12px; padding: 12px 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
