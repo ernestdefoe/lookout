@@ -68,7 +68,7 @@ class ProPlanTest extends TestCase
     public function losing_pro_pauses_the_newest_and_slows_the_rest_then_getting_it_back_restores_both(): void
     {
         $this->seedMonitors(8, 60);
-        $this->assertSame(['paused' => 0, 'resumed' => 0, 'slowed' => 0, 'restored' => 0], $this->reconcile());
+        $this->assertSame(['paused' => 0, 'resumed' => 0, 'slowed' => 0, 'restored' => 0, 'domains_lapsed' => 0, 'domains_restored' => 0], $this->reconcile());
 
         $this->database()->table('group_user')->where('user_id', 2)->where('group_id', 11)->delete();
         $n = $this->reconcile();

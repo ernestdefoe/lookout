@@ -18,6 +18,7 @@ use Flarum\Database\ScopeVisibilityTrait;
  * @property bool $is_public
  * @property string $monitor_ids  comma-separated, in display order
  * @property \Carbon\CarbonInterface|null $created_at
+ * @property CustomDomain|null $customDomain
  */
 class StatusPage extends LookoutModel
 {
@@ -29,6 +30,12 @@ class StatusPage extends LookoutModel
         'user_id' => 'integer',
         'is_public' => 'boolean',
     ];
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasOne<CustomDomain, $this> */
+    public function customDomain(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(CustomDomain::class, 'status_page_id');
+    }
 
     /** @return list<int> */
     public function monitorIds(): array

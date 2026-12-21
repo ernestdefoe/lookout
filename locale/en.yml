@@ -155,6 +155,32 @@ ernestdefoe-lookout:
       monitors_on_page: Monitors on the page
       save: Save
       saved: Saved
+      domain:
+        title: Your own domain
+        pro_only: "Pro: show this page at your own address, like status.myforum.com."
+        label: Domain
+        placeholder: status.myforum.com
+        help: "Add this DNS record at your domain's DNS host, then save:"
+        record: "CNAME {host} → {target}"
+        proxy_note: "If your DNS is on Cloudflare, set the record to DNS only (grey cloud): proxied records aren't supported yet."
+        ct_note: Certificates are public records, so the name you choose here can be seen by anyone.
+        remove: Remove domain
+        retry: Try again
+        state_waiting_dns: Waiting for the DNS record
+        state_issuing: Getting a certificate…
+        state_live: "Live at {host}"
+        state_failed: Not set up
+        state_lapsed: "Pro has ended: visitors to {host} are sent to your free address for 30 days"
+        state_expired: Turned off (Pro ended)
+        state_detached: Turned off (the CNAME record was removed)
+        detail_dns_missing: We can't find a DNS record for this name yet. New records can take a few minutes.
+        detail_dns_elsewhere: "The record points somewhere else. It should be a CNAME to {target}."
+        detail_dns_proxied: "The record is proxied by Cloudflare. Switch it to DNS only (grey cloud)."
+        detail_caa: "Your domain's CAA record doesn't allow Let's Encrypt. Add: 0 issue \"letsencrypt.org\""
+        detail_acme_failed: "Let's Encrypt couldn't confirm the name. Check that the CNAME points to {target}."
+        detail_acme_rate_limited: Let's Encrypt asked us to slow down. We'll try again soon.
+        detail_nginx_failed: Something went wrong on our side. We'll try again; if it keeps happening, ask in the Lookout support thread.
+        detail_gone: The CNAME record was removed, so the domain was turned off.
       badge:
         title: Status badge
         help: A small badge for a forum post, a README or your site's footer. It shows up or down and the last 30 days of uptime.
@@ -217,6 +243,12 @@ ernestdefoe-lookout:
     webhook_https: Webhooks must use https://.
     page_cap: "Your plan includes {max} status page(s)."
     slug_taken: That address is taken. Try another.
+    custom_domain_pro: Your own domain for a status page is part of Lookout Pro.
+    custom_domain_invalid: "Enter a subdomain, like status.myforum.com (a bare domain like myforum.com can't take a CNAME)."
+    custom_domain_ours: That domain belongs to ernestdefoe.online.
+    custom_domain_unverified: Verify the domain in Lookout first (Add a site, then Show us it's your site). Then use a subdomain of it here.
+    custom_domain_taken: Another status page already uses that domain.
+    custom_domain_too_many: "You can change custom domains {max} times a day. Try again tomorrow."
 
   email:
     subject:

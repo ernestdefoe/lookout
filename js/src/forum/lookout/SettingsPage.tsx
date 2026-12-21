@@ -14,6 +14,7 @@ import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import RelaysPanel from './RelaysPanel';
 import BadgeBuilder from './BadgeBuilder';
+import DomainPanel from './DomainPanel';
 import { api, list, type Row } from './api';
 
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
@@ -251,6 +252,15 @@ export default class SettingsPage extends Page {
           {this.saved ? <span className="Lookout-ok">{app.translator.trans('ernestdefoe-lookout.forum.settings.saved')}</span> : null}
         </div>
         {this.page?.attributes.isPublic ? <BadgeBuilder url={this.page.attributes.url} /> : null}
+        {this.page ? (
+          <DomainPanel
+            key={this.page.id}
+            page={this.page}
+            onsaved={(row: Row) => {
+              this.page = row;
+            }}
+          />
+        ) : null}
       </form>
     );
   }

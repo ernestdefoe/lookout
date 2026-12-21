@@ -16,13 +16,16 @@ use ErnestDefoe\Lookout\Model\Monitor;
  */
 class PlanReconciler
 {
-    public function __construct(private readonly Plan $plan)
+    public function __construct(private readonly Plan $plan, private readonly CustomDomains $domains)
     {
     }
 
     /**
      * @param list<int>|null $userIds only these members (null = every member with a monitor)
-     * @return array{paused: int, resumed: int, slowed: int, restored: int}
+     * Custom status domains follow the plan too (CustomDomains::applyPlans): one more read, and the
+     * tiers of members who have a domain but no monitor.
+     *
+     * @return array{paused: int, resumed: int, slowed: int, restored: int, domains_lapsed: int, domains_restored: int}
      */
     public function run(?array $userIds = null): array
     {
@@ -62,7 +65,7 @@ class PlanReconciler
             }
         }
 
-        $n = ['paused' => count($pause), 'resumed' => count($resume), 'slowed' => 0, 'restored' => 0];
+        $n = ['paused' => count($pause), 'resumed' => count($resume), 'slowed' => 0, 'restored' => 0, 'domains_lapsed' => 0, 'domains_restored' => 0];
         if ($pause !== []) {
             Monitor::query()->whereIn('id', $pause)->update(['paused' => true, 'plan_paused' => true]);
         }
@@ -77,6 +80,17 @@ class PlanReconciler
         }
         foreach ($restore as $interval => $ids) {
             $n['restored'] += Monitor::query()->whereIn('id', $ids)->update(['interval_s' => $interval, 'chosen_interval_s' => null]);
+        }
+
+        $dq = \ErnestDefoe\Lookout\Model\CustomDomain::query();
+        if ($userIds !== null) {
+            $dq->whereIn('user_id', $userIds);
+        }
+        $owners = array_values(array_diff(array_map(fn (mixed $v): int => Val::int($v), $dq->distinct()->pluck('user_id')->all()), array_keys($tiers)));
+        if ($owners !== [] || $tiers !== []) {
+            $d = $this->domains->applyPlans($tiers + $this->plan->tiersFor($owners), $userIds);
+            $n['domains_lapsed'] = $d['lapsed'];
+            $n['domains_restored'] = $d['restored'];
         }
 
         return $n;

@@ -24,7 +24,7 @@ class MemberData
         'lookout_checks', 'lookout_hourly', 'lookout_relay_votes', 'lookout_outbox'];
 
     /** tables keyed by user_id */
-    public const USER_TABLES = ['lookout_monitors', 'lookout_domains', 'lookout_channels', 'lookout_status_pages', 'lookout_relays', 'lookout_outbox'];
+    public const USER_TABLES = ['lookout_monitors', 'lookout_domains', 'lookout_channels', 'lookout_custom_domains', 'lookout_status_pages', 'lookout_relays', 'lookout_outbox'];
 
     /** hourly totals older than this are purged */
     public const HOURLY_KEEP_DAYS = 400;
@@ -92,6 +92,8 @@ class MemberData
                     'enabled' => (bool) $c->enabled, 'created_at' => $c->created_at])->values()->all(),
             'status_pages' => $db->table('lookout_status_pages')->where('user_id', $userId)->orderBy('id')
                 ->get(['slug', 'title', 'description', 'is_public', 'monitor_ids', 'created_at'])->map(fn ($p) => (array) $p)->values()->all(),
+            'custom_domains' => $db->table('lookout_custom_domains')->where('user_id', $userId)->orderBy('id')
+                ->get(['host', 'state', 'cert_expires', 'created_at'])->map(fn ($d) => (array) $d)->values()->all(),
             'relays' => $db->table('lookout_relays')->where('user_id', $userId)->orderBy('id')
                 ->get(['url', 'country', 'status', 'last_hello_at', 'created_at'])->map(fn ($r) => (array) $r)->values()->all(),
             'incidents' => $names === [] ? [] : $db->table('lookout_incidents')->whereIn('monitor_id', array_keys($names))->orderBy('id')

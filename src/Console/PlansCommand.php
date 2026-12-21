@@ -20,7 +20,7 @@ class PlansCommand extends Command
     public function handle(PlanReconciler $reconciler): int
     {
         $n = $reconciler->run();
-        $this->info("paused {$n['paused']}, resumed {$n['resumed']}, slowed {$n['slowed']}, restored {$n['restored']}");
+        $this->info("paused {$n['paused']}, resumed {$n['resumed']}, slowed {$n['slowed']}, restored {$n['restored']}, custom domains lapsed {$n['domains_lapsed']}, restored {$n['domains_restored']}");
 
         return self::SUCCESS;
     }
