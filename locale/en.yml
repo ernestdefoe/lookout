@@ -172,7 +172,7 @@ ernestdefoe-lookout:
         state_failed: Not set up
         state_lapsed: "Pro has ended: visitors to {host} are sent to your free address for 30 days"
         state_expired: Turned off (Pro ended)
-        state_detached: Turned off (the CNAME record was removed)
+        state_detached: Turned off
         detail_dns_missing: We can't find a DNS record for this name yet. New records can take a few minutes.
         detail_dns_elsewhere: "The record points somewhere else. It should be a CNAME to {target}."
         detail_dns_proxied: "The record is proxied by Cloudflare. Switch it to DNS only (grey cloud)."
