@@ -110,6 +110,7 @@ class CustomDomains
         $domain->first_try_at = null;
         $domain->cert_expires = null;
         $domain->lapsed_at = null;
+
         try {
             $domain->save();
         } catch (UniqueConstraintViolationException) {
