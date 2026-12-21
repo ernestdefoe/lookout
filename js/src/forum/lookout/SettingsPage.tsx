@@ -254,7 +254,6 @@ export default class SettingsPage extends Page {
         {this.page?.attributes.isPublic ? <BadgeBuilder url={this.page.attributes.url} /> : null}
         {this.page ? (
           <DomainPanel
-            key={this.page.id}
             page={this.page}
             onsaved={(row: Row) => {
               this.page = row;

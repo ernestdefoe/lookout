@@ -53,10 +53,23 @@ export default class DomainPanel extends Component<Attrs> {
   error = '';
   timer: number | null = null;
 
+  pageId = '';
+
   oninit(vnode: Mithril.Vnode<Attrs, this>) {
     super.oninit(vnode);
+    this.pageId = this.attrs.page.id;
     this.host = this.attrs.page.attributes.customDomain || '';
     this.timer = window.setInterval(() => this.refresh(), 30000);
+  }
+
+  onbeforeupdate(vnode: Mithril.VnodeDOM<Attrs, this>) {
+    super.onbeforeupdate(vnode);
+    // another page (no key on this component: its siblings have none)
+    if (this.attrs.page.id !== this.pageId) {
+      this.pageId = this.attrs.page.id;
+      this.host = this.attrs.page.attributes.customDomain || '';
+      this.error = '';
+    }
   }
 
   onremove() {
