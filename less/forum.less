@@ -169,6 +169,15 @@ html:not(#x-hi) .Button.Lookout-go { background: @lk-up; color: #052e14; font-we
   pre { margin: 0; background: #0d0e10; color: #86efac; border: 1px solid #2c2e33; border-radius: 8px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 }
 .Lookout-pre { background: var(--control-bg); color: var(--text-color); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.Lookout-badge { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--control-bg);
+  h3 { margin: 0 0 4px; font-size: 15px; color: var(--text-color); }
+}
+.Lookout-badgeColors { align-items: center; gap: 16px; input[type="color"] { inline-size: 36px; block-size: 28px; padding: 0; border: 0; background: none; cursor: pointer; } }
+.Lookout-badgePreview { margin: 12px 0; min-block-size: 20px; img { display: block; max-inline-size: 100%; } }
+.Lookout-badgeSnippet { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; min-width: 0;
+  code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 6px 8px; border-radius: 4px; font-size: 12px; background: var(--control-bg); color: var(--control-color); }
+  .Button { flex: 0 0 auto; }
+}
 .Lookout-slug { display: flex; align-items: center; gap: 6px; min-width: 0; > span { color: var(--muted-color); font-size: 13px; white-space: nowrap; } input { min-width: 0; } }
 .Lookout-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .Lookout-check { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--text-color); }

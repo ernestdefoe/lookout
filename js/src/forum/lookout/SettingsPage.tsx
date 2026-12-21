@@ -13,6 +13,7 @@ import SignInPrompt from './SignInPrompt';
 import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import RelaysPanel from './RelaysPanel';
+import BadgeBuilder from './BadgeBuilder';
 import { api, list, type Row } from './api';
 
 const err = (e: any) => e?.response?.errors?.[0]?.detail || extractText(app.translator.trans('core.lib.error.generic_message'));
@@ -249,6 +250,7 @@ export default class SettingsPage extends Page {
           ) : null}
           {this.saved ? <span className="Lookout-ok">{app.translator.trans('ernestdefoe-lookout.forum.settings.saved')}</span> : null}
         </div>
+        {this.page?.attributes.isPublic ? <BadgeBuilder url={this.page.attributes.url} /> : null}
       </form>
     );
   }

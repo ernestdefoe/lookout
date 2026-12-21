@@ -155,6 +155,28 @@ ernestdefoe-lookout:
       monitors_on_page: Monitors on the page
       save: Save
       saved: Saved
+      badge:
+        title: Status badge
+        help: A small badge for a forum post, a README or your site's footer. It shows up or down and the last 30 days of uptime.
+        style: Shape
+        style_flat: Flat
+        style_rounded: Rounded
+        style_square: Square
+        theme: Colors
+        theme_default: Default
+        theme_dark: Dark
+        theme_light: Light
+        theme_mono: Monochrome
+        theme_blue: Blue and orange
+        label: Label
+        custom_colors: Choose my own colors
+        up_color: When up
+        down_color: When down
+        contrast_note: The text turns black or white, whichever is easier to read on your color.
+        copy_link: Copy link
+        copy_markdown: Copy Markdown
+        copy_html: Copy HTML
+        copied: Copied
     notifications:
       alert_preference: One of my Lookout monitors goes down or comes back
       down: "{name} is down"
