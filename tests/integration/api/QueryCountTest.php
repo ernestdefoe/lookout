@@ -51,6 +51,27 @@ class QueryCountTest extends TestCase
     }
 
     #[Test]
+    public function status_pages_load_their_custom_domains_in_one_query(): void
+    {
+        $this->assertQueryCountStable(
+            seed: function (int $count, int $existing): void {
+                for ($i = $existing + 1; $i <= $count; $i++) {
+                    $id = $this->database()->table('lookout_status_pages')->insertGetId([
+                        'user_id' => 2, 'slug' => "page-$i", 'title' => "Page $i", 'is_public' => 1, 'monitor_ids' => '',
+                        'created_at' => Carbon::now(), 'updated_at' => Carbon::now(),
+                    ]);
+                    $this->database()->table('lookout_custom_domains')->insert([
+                        'user_id' => 2, 'status_page_id' => $id, 'host' => "s$i.customer.example.com", 'state' => 'live',
+                        'created_at' => Carbon::now(), 'updated_at' => Carbon::now(),
+                    ]);
+                }
+            },
+            makeRequest: fn (?int $actor) => $this->request('GET', '/api/lookout-status-pages', ['authenticatedAs' => $actor]),
+            actors: [2],
+        );
+    }
+
+    #[Test]
     public function normal_forum_pages_make_no_lookout_queries(): void
     {
         foreach ([null, 2] as $actor) {

@@ -181,6 +181,7 @@ ernestdefoe-lookout:
         detail_acme_rate_limited: Let's Encrypt asked us to slow down. We'll try again soon.
         detail_nginx_failed: Something went wrong on our side. We'll try again; if it keeps happening, ask in the Lookout support thread.
         detail_gone: The CNAME record was removed, so the domain was turned off.
+        detail_host_in_use: This address is already in use on our server, so it can't be used for a status page. Choose another subdomain.
       badge:
         title: Status badge
         help: A small badge for a forum post, a README or your site's footer. It shows up or down and the last 30 days of uptime.
@@ -248,6 +249,7 @@ ernestdefoe-lookout:
     custom_domain_ours: That domain belongs to ernestdefoe.online.
     custom_domain_unverified: Verify the domain in Lookout first (Add a site, then Show us it's your site). Then use a subdomain of it here.
     custom_domain_taken: Another status page already uses that domain.
+    custom_domain_in_use: That address is already in use on our server. Choose another subdomain.
     custom_domain_too_many: "You can change custom domains {max} times a day. Try again tomorrow."
 
   email:

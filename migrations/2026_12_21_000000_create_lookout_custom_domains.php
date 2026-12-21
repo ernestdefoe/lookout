@@ -6,11 +6,21 @@ use ErnestDefoe\Lookout\LookoutConfig;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 
-// A status page's own address (status.myforum.com, Lookout Pro). In production the checker's schema
-// (lookout-checker schema/mariadb.sql) creates it in Lookout's own database: keep the two in step.
+// A status page's own address (status.myforum.com, Lookout Pro), and lookout_meta (the checker's
+// key/value table: the box reports the names it already serves there). In production the checker's
+// schema (lookout-checker schema/mariadb.sql) creates both in Lookout's own database: keep them in step.
 return [
     'up' => function (Builder $schema): void {
-        if (resolve(LookoutConfig::class)->separate() || $schema->hasTable('lookout_custom_domains')) {
+        if (resolve(LookoutConfig::class)->separate()) {
+            return;
+        }
+        if (! $schema->hasTable('lookout_meta')) {
+            $schema->create('lookout_meta', function (Blueprint $t): void {
+                $t->string('k', 64)->primary();
+                $t->text('v');
+            });
+        }
+        if ($schema->hasTable('lookout_custom_domains')) {
             return;
         }
         $schema->create('lookout_custom_domains', function (Blueprint $t): void {
@@ -35,5 +45,6 @@ return [
             return;
         }
         $schema->dropIfExists('lookout_custom_domains');
+        $schema->dropIfExists('lookout_meta');
     },
 ];

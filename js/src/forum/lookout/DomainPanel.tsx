@@ -24,6 +24,7 @@ const DETAILS: Record<string, string> = {
   acme_rate_limited: 'ernestdefoe-lookout.forum.settings.domain.detail_acme_rate_limited',
   nginx_failed: 'ernestdefoe-lookout.forum.settings.domain.detail_nginx_failed',
   gone: 'ernestdefoe-lookout.forum.settings.domain.detail_gone',
+  host_in_use: 'ernestdefoe-lookout.forum.settings.domain.detail_host_in_use',
 };
 const KIND: Record<string, string> = {
   live: 'up',

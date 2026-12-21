@@ -79,6 +79,9 @@ class CustomDomains
                 $this->messages->fail('customDomain', 'ernestdefoe-lookout.api.custom_domain_ours');
             }
         }
+        if (self::shadows($host, $this->boxNames())) {
+            $this->messages->fail('customDomain', 'ernestdefoe-lookout.api.custom_domain_in_use');
+        }
         if (! $this->underVerifiedDomain($host, $page->user_id)) {
             $this->messages->fail('customDomain', 'ernestdefoe-lookout.api.custom_domain_unverified');
         }
@@ -116,6 +119,50 @@ class CustomDomains
         } catch (UniqueConstraintViolationException) {
             $this->messages->fail('customDomain', 'ernestdefoe-lookout.api.custom_domain_taken');
         }
+    }
+
+    /**
+     * The names other sites on the box already serve (the box sends them each run, from `nginx -T`;
+     * lookout-checker deploy/lookout-domains.sh). Empty until the box has reported: the box refuses
+     * them again itself before installing anything.
+     *
+     * @return list<string>
+     */
+    private function boxNames(): array
+    {
+        $v = (new CustomDomain())->getConnection()->table('lookout_meta')->where('k', 'box_server_names')->value('v');
+        $names = is_string($v) ? json_decode($v, true) : null;
+
+        return is_array($names) ? array_values(array_filter($names, 'is_string')) : [];
+    }
+
+    /**
+     * Would $host answer for a name another site on the box serves? nginx server_name forms: exact,
+     * "*.x", ".x", "x.*" and "~regex". The same rules as the box script.
+     *
+     * @param list<string> $names
+     */
+    public static function shadows(string $host, array $names): bool
+    {
+        foreach ($names as $n) {
+            $n = trim($n);
+            $n = str_starts_with($n, '~') ? $n : strtolower($n); // a regex keeps its case (\D is not \d)
+            if ($n === '') {
+                continue;
+            }
+            $hit = match (true) {
+                str_starts_with($n, '~') => @preg_match('#'.str_replace('#', '\\#', substr($n, 1)).'#', $host) === 1,
+                str_starts_with($n, '*.') => str_ends_with($host, substr($n, 1)),
+                str_starts_with($n, '.') => $host === substr($n, 1) || str_ends_with($host, $n),
+                str_ends_with($n, '.*') => str_starts_with($host, substr($n, 0, -1)),
+                default => $host === $n,
+            };
+            if ($hit) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** status.forum.com is fine when forum.com (or www.forum.com) is verified by this member. */

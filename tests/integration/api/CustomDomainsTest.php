@@ -69,7 +69,7 @@ class CustomDomainsTest extends TestCase
     private function assertRefused(string $key, array $body, string $why = ''): void
     {
         $text = ['custom_domain_pro' => 'Lookout Pro', 'custom_domain_invalid' => 'Enter a subdomain', 'custom_domain_unverified' => 'Verify the domain',
-            'custom_domain_ours' => 'belongs to ernestdefoe.online', 'custom_domain_taken' => 'Another status page', 'custom_domain_too_many' => '5 times a day'][$key];
+            'custom_domain_ours' => 'belongs to ernestdefoe.online', 'custom_domain_taken' => 'Another status page', 'custom_domain_too_many' => '5 times a day', 'custom_domain_in_use' => 'already in use'][$key];
         $detail = (string) ($body['errors'][0]['detail'] ?? '');
         $this->assertTrue(str_contains($detail, 'ernestdefoe-lookout.api.'.$key) || str_contains($detail, $text), "$why: $detail");
     }
@@ -212,5 +212,17 @@ class CustomDomainsTest extends TestCase
         $this->assertSame(200, $r->getStatusCode());
         $hosts = array_map(fn ($p) => $p['attributes']['customDomain'], json_decode((string) $r->getBody(), true)['data']);
         $this->assertContains('status.myforum.example', $hosts);
+    }
+
+    #[Test]
+    public function a_name_another_site_on_the_box_serves_is_refused(): void
+    {
+        $this->database()->table('lookout_meta')->insert(['k' => 'box_server_names', 'v' => json_encode(['status.myforum.example', '*.wild.myforum.example', '~^api[0-9]+\\.myforum\\.example$'])]);
+        foreach (['status.myforum.example', 'x.wild.myforum.example', 'api7.myforum.example'] as $host) {
+            [$code, $body] = $this->patch(2, 1, ['customDomain' => $host]);
+            $this->assertSame(422, $code, $host);
+            $this->assertRefused('custom_domain_in_use', $body, $host);
+        }
+        $this->assertSame(200, $this->patch(2, 1, ['customDomain' => 'apix.myforum.example'])[0], 'the regex does not match this one');
     }
 }
