@@ -1,7 +1,6 @@
 import app from 'flarum/forum/app';
 import Component, { type ComponentAttrs } from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
-import Stream from 'flarum/common/utils/Stream';
 import type Mithril from 'mithril';
 
 const STYLES = ['flat', 'rounded', 'square'];
@@ -19,7 +18,7 @@ interface Attrs extends ComponentAttrs {
 export default class BadgeBuilder extends Component<Attrs> {
   style = 'flat';
   theme = 'default';
-  label = Stream('');
+  label = '';
   custom = false;
   up = DEFAULT_COLORS.up;
   down = DEFAULT_COLORS.down;
@@ -86,8 +85,15 @@ export default class BadgeBuilder extends Component<Attrs> {
           </label>
           <label className="Lookout-field">
             <span>{t('label')}</span>
-            {/* the preview updates when the field is left, not on every key: each change fetches the badge */}
-            <input className="FormControl" bidi={this.label} maxlength={32} placeholder="status" onchange={() => (this.shownLabel = this.label())} />
+            {/* the preview updates when the field is left, not on every key: each change fetches the badge (no bidi: it replaces onchange) */}
+            <input
+              className="FormControl"
+              value={this.label}
+              maxlength={32}
+              placeholder="status"
+              oninput={(e: Event) => (this.label = (e.target as HTMLInputElement).value)}
+              onchange={() => (this.shownLabel = this.label)}
+            />
           </label>
         </div>
         <label className="Lookout-check">
