@@ -65,6 +65,15 @@ class CustomDomainsTest extends TestCase
         return [$r->getStatusCode(), json_decode((string) $r->getBody(), true) ?? []];
     }
 
+    /** The refusal names this message: its key (no translations loaded) or its English text. */
+    private function assertRefused(string $key, array $body, string $why = ''): void
+    {
+        $text = ['custom_domain_pro' => 'Lookout Pro', 'custom_domain_invalid' => 'Enter a subdomain', 'custom_domain_unverified' => 'Verify the domain',
+            'custom_domain_ours' => 'belongs to ernestdefoe.online', 'custom_domain_taken' => 'Another status page', 'custom_domain_too_many' => '5 times a day'][$key];
+        $detail = (string) ($body['errors'][0]['detail'] ?? '');
+        $this->assertTrue(str_contains($detail, 'ernestdefoe-lookout.api.'.$key) || str_contains($detail, $text), "$why: $detail");
+    }
+
     private function domain(int $page): ?object
     {
         return $this->database()->table('lookout_custom_domains')->where('status_page_id', $page)->first();
@@ -86,7 +95,7 @@ class CustomDomainsTest extends TestCase
     {
         [$code, $body] = $this->patch(3, 2, ['customDomain' => 'status.free.example', 'title' => 'Renamed']);
         $this->assertSame(422, $code);
-        $this->assertStringContainsString('custom_domain_pro', json_encode($body));
+        $this->assertRefused('custom_domain_pro', $body);
         $this->assertNull($this->domain(2));
         $this->assertSame('Free', $this->database()->table('lookout_status_pages')->where('id', 2)->value('title'), 'a refusal saves nothing of the page');
     }
@@ -103,7 +112,7 @@ class CustomDomainsTest extends TestCase
         ] as $host => $msg) {
             [$code, $body] = $this->patch(2, 1, ['customDomain' => $host]);
             $this->assertSame(422, $code, $host);
-            $this->assertStringContainsString($msg, json_encode($body), $host);
+            $this->assertRefused($msg, $body, $host);
         }
         $this->assertNull($this->domain(1));
         // a pending (unverified) domain doesn't count
@@ -117,7 +126,7 @@ class CustomDomainsTest extends TestCase
         $this->assertSame(200, $this->patch(2, 1, ['customDomain' => 'status.myforum.example'])[0]);
         [$code, $body] = $this->patch(2, 4, ['customDomain' => 'status.myforum.example']);
         $this->assertSame(422, $code);
-        $this->assertStringContainsString('custom_domain_taken', json_encode($body));
+        $this->assertRefused('custom_domain_taken', $body);
     }
 
     #[Test]
@@ -137,7 +146,7 @@ class CustomDomainsTest extends TestCase
         }
         [$code, $body] = $this->patch(2, 1, ['customDomain' => 'f.myforum.example']);
         $this->assertSame(422, $code);
-        $this->assertStringContainsString('custom_domain_too_many', json_encode($body));
+        $this->assertRefused('custom_domain_too_many', $body);
         $this->assertSame('e.myforum.example', $this->domain(1)->host);
     }
 
