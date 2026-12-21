@@ -7,6 +7,9 @@ const STYLES = ['flat', 'rounded', 'square'];
 const THEMES = ['default', 'dark', 'light', 'mono', 'blue'];
 const DEFAULT_COLORS = { up: '#15803d', down: '#be123c' };
 
+/** The member's label inside their own copied HTML: quotes or < must not break it. */
+const htmlAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 interface Attrs extends ComponentAttrs {
   url: string; // the public status page URL
 }
@@ -58,8 +61,8 @@ export default class BadgeBuilder extends Component<Attrs> {
     const alt = this.shownLabel.trim() || 'status';
     const snippets: [string, string][] = [
       ['link', link],
-      ['markdown', `[![${alt}](${link})](${this.attrs.url})`],
-      ['html', `<a href="${this.attrs.url}"><img src="${link}" alt="${alt}"></a>`],
+      ['markdown', `[![${alt.replace(/[[\]\\]/g, '\\$&')}](${link})](${this.attrs.url})`],
+      ['html', `<a href="${this.attrs.url}"><img src="${link.replace(/&/g, '&amp;')}" alt="${htmlAttr(alt)}"></a>`],
     ];
 
     return (
