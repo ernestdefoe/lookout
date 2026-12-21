@@ -3,8 +3,24 @@ import Component, { type ComponentAttrs } from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import type Mithril from 'mithril';
 
-const STYLES = ['flat', 'rounded', 'square'];
-const THEMES = ['default', 'dark', 'light', 'mono', 'blue'];
+// full keys, so the CI locale check can see them
+const STYLES: Record<string, string> = {
+  flat: 'ernestdefoe-lookout.forum.settings.badge.style_flat',
+  rounded: 'ernestdefoe-lookout.forum.settings.badge.style_rounded',
+  square: 'ernestdefoe-lookout.forum.settings.badge.style_square',
+};
+const THEMES: Record<string, string> = {
+  default: 'ernestdefoe-lookout.forum.settings.badge.theme_default',
+  dark: 'ernestdefoe-lookout.forum.settings.badge.theme_dark',
+  light: 'ernestdefoe-lookout.forum.settings.badge.theme_light',
+  mono: 'ernestdefoe-lookout.forum.settings.badge.theme_mono',
+  blue: 'ernestdefoe-lookout.forum.settings.badge.theme_blue',
+};
+const COPY: Record<string, string> = {
+  link: 'ernestdefoe-lookout.forum.settings.badge.copy_link',
+  markdown: 'ernestdefoe-lookout.forum.settings.badge.copy_markdown',
+  html: 'ernestdefoe-lookout.forum.settings.badge.copy_html',
+};
 const DEFAULT_COLORS = { up: '#15803d', down: '#be123c' };
 
 /** The member's label inside their own copied HTML: quotes or < must not break it. */
@@ -56,7 +72,7 @@ export default class BadgeBuilder extends Component<Attrs> {
   }
 
   view(): Mithril.Children {
-    const t = (k: string) => app.translator.trans(`ernestdefoe-lookout.forum.settings.badge.${k}`);
+    const t = (k: string) => app.translator.trans(k);
     const link = this.link();
     const alt = this.shownLabel.trim() || 'status';
     const snippets: [string, string][] = [
@@ -67,27 +83,27 @@ export default class BadgeBuilder extends Component<Attrs> {
 
     return (
       <div className="Lookout-badge">
-        <h3>{t('title')}</h3>
-        <p className="Lookout-help">{t('help')}</p>
+        <h3>{t('ernestdefoe-lookout.forum.settings.badge.title')}</h3>
+        <p className="Lookout-help">{t('ernestdefoe-lookout.forum.settings.badge.help')}</p>
         <div className="Lookout-row">
           <label className="Lookout-field Lookout-field--small">
-            <span>{t('style')}</span>
+            <span>{t('ernestdefoe-lookout.forum.settings.badge.style')}</span>
             <select className="FormControl" value={this.style} onchange={(e: Event) => (this.style = (e.target as HTMLSelectElement).value)}>
-              {STYLES.map((s) => (
-                <option value={s}>{t(`style_${s}`)}</option>
+              {Object.keys(STYLES).map((s) => (
+                <option value={s}>{t(STYLES[s])}</option>
               ))}
             </select>
           </label>
           <label className="Lookout-field Lookout-field--small">
-            <span>{t('theme')}</span>
+            <span>{t('ernestdefoe-lookout.forum.settings.badge.theme')}</span>
             <select className="FormControl" value={this.theme} onchange={(e: Event) => (this.theme = (e.target as HTMLSelectElement).value)}>
-              {THEMES.map((s) => (
-                <option value={s}>{t(`theme_${s}`)}</option>
+              {Object.keys(THEMES).map((s) => (
+                <option value={s}>{t(THEMES[s])}</option>
               ))}
             </select>
           </label>
           <label className="Lookout-field">
-            <span>{t('label')}</span>
+            <span>{t('ernestdefoe-lookout.forum.settings.badge.label')}</span>
             {/* the preview updates when the field is left, not on every key: each change fetches the badge (no bidi: it replaces onchange) */}
             <input
               className="FormControl"
@@ -101,19 +117,19 @@ export default class BadgeBuilder extends Component<Attrs> {
         </div>
         <label className="Lookout-check">
           <input type="checkbox" checked={this.custom} onchange={(e: Event) => (this.custom = (e.target as HTMLInputElement).checked)} />
-          {t('custom_colors')}
+          {t('ernestdefoe-lookout.forum.settings.badge.custom_colors')}
         </label>
         {this.custom ? (
           <div className="Lookout-row Lookout-badgeColors">
             <label className="Lookout-check">
               <input type="color" value={this.up} onchange={(e: Event) => (this.up = (e.target as HTMLInputElement).value)} />
-              {t('up_color')}
+              {t('ernestdefoe-lookout.forum.settings.badge.up_color')}
             </label>
             <label className="Lookout-check">
               <input type="color" value={this.down} onchange={(e: Event) => (this.down = (e.target as HTMLInputElement).value)} />
-              {t('down_color')}
+              {t('ernestdefoe-lookout.forum.settings.badge.down_color')}
             </label>
-            <span className="Lookout-help">{t('contrast_note')}</span>
+            <span className="Lookout-help">{t('ernestdefoe-lookout.forum.settings.badge.contrast_note')}</span>
           </div>
         ) : null}
         <div className="Lookout-badgePreview">
@@ -123,7 +139,7 @@ export default class BadgeBuilder extends Component<Attrs> {
           <div className="Lookout-badgeSnippet">
             <code>{text}</code>
             <Button className="Button Button--small" onclick={() => this.copy(kind, text)}>
-              {this.copied === kind ? t('copied') : t(`copy_${kind}`)}
+              {this.copied === kind ? t('ernestdefoe-lookout.forum.settings.badge.copied') : t(COPY[kind])}
             </Button>
           </div>
         ))}
