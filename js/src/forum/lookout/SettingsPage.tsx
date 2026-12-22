@@ -31,6 +31,7 @@ export default class SettingsPage extends Page {
   slug = Stream('');
   title = Stream('');
   isPublic = false;
+  showIcons = false;
   chosen: number[] = [];
   saved = false;
   saving = false;
@@ -67,6 +68,7 @@ export default class SettingsPage extends Page {
       this.slug(this.page.attributes.slug);
       this.title(this.page.attributes.title);
       this.isPublic = this.page.attributes.isPublic;
+      this.showIcons = !!this.page.attributes.showIcons;
       this.chosen = this.page.attributes.monitorIds;
     } else {
       this.slug(
@@ -163,7 +165,7 @@ export default class SettingsPage extends Page {
     this.saving = true;
     this.saved = false;
     this.error = '';
-    const attrs = { slug: this.slug(), title: this.title(), isPublic: this.isPublic, monitorIds: this.chosen };
+    const attrs = { slug: this.slug(), title: this.title(), isPublic: this.isPublic, showIcons: this.showIcons, monitorIds: this.chosen };
     try {
       const res = this.page
         ? await api<{ data: Row }>('PATCH', '/lookout-status-pages/' + this.page.id, attrs, 'lookout-status-pages', this.page.id)
@@ -240,6 +242,11 @@ export default class SettingsPage extends Page {
           <input type="checkbox" checked={this.isPublic} onchange={(e: Event) => (this.isPublic = (e.target as HTMLInputElement).checked)} />
           {app.translator.trans('ernestdefoe-lookout.forum.settings.public')}
         </label>
+        <label className="Lookout-check">
+          <input type="checkbox" checked={this.showIcons} onchange={(e: Event) => (this.showIcons = (e.target as HTMLInputElement).checked)} />
+          {app.translator.trans('ernestdefoe-lookout.forum.settings.show_icons')}
+        </label>
+        <p className="Lookout-help">{app.translator.trans('ernestdefoe-lookout.forum.settings.show_icons_help')}</p>
         <div className="Lookout-actions">
           <Button type="submit" className="Button Button--primary" loading={this.saving}>
             {app.translator.trans('ernestdefoe-lookout.forum.settings.save')}

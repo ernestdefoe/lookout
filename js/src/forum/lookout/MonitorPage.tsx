@@ -12,7 +12,8 @@ import SignInPrompt from './SignInPrompt';
 import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Bars from './Bars';
-import { api, stateOf, tileColor, ago, certDays, type Row, typeLabel } from './api';
+import { api, stateOf, ago, certDays, type Row, typeLabel } from './api';
+import SiteTile from './SiteTile';
 
 /** /lookout/m/:id: one monitor (mockup C). */
 export default class MonitorPage extends Page {
@@ -279,9 +280,7 @@ export default class MonitorPage extends Page {
     const target = a.type === 'tcp' ? `${a.tcpHost}:${a.tcpPort}` : a.type === 'heartbeat' ? typeLabel('heartbeat') : a.url;
     return (
       <div className="Lookout-monitorHead">
-        <span className="Lookout-tile Lookout-tile--big" style={{ background: tileColor(this.monitor?.id ?? 0) }}>
-          {String(a.name).charAt(0).toUpperCase()}
-        </span>
+        {this.monitor ? <SiteTile monitor={this.monitor} big /> : null}
         <div className="Lookout-monitorTitle">
           <h1 className="Lookout-heroTitle">{a.name}</h1>
           <div className="Lookout-heroLead">

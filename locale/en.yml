@@ -176,6 +176,8 @@ ernestdefoe-lookout:
       slug: Address
       page_title: Title
       public: Public
+      show_icons: Show site icons
+      show_icons_help: Each monitor shows its site's own icon on the public page. Leave it off if a monitor's name is meant to keep which site it is private.
       monitors_on_page: Monitors on the page
       save: Save
       saved: Saved

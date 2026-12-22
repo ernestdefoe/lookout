@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $chosen_interval_s  the member's own interval while the plan holds a slower one
  * @property CarbonInterface $created_at
  * @property-read MonitorState|null $state
+ * @property-read MonitorIcon|null $icon
  */
 class Monitor extends LookoutModel
 {
@@ -59,6 +60,12 @@ class Monitor extends LookoutModel
     ];
 
     /** @return HasOne<MonitorState, $this> */
+    /** The site's icon: only the columns the forum shows, never the image bytes. */
+    public function icon(): HasOne
+    {
+        return $this->hasOne(MonitorIcon::class, 'monitor_id')->select(['monitor_id', 'token', 'tone', 'width', 'height']);
+    }
+
     public function state(): HasOne
     {
         return $this->hasOne(MonitorState::class, 'monitor_id');

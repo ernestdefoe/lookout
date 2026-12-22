@@ -109,6 +109,15 @@ html:not(#x-hi) a.Lookout-card {
 .Lookout-cardName { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-color); }
 .Lookout-cardHost { color: var(--muted-color); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .Lookout-cardFoot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted-color); strong { color: var(--text-color); } }
+// the site's own icon on a neutral tile (by its tone), at its own size up to the tile: never blown up
+.Lookout-tile--site { padding: 7px; background: #fff; box-shadow: inset 0 0 0 1px rgba(16, 17, 19, .12);
+  img { display: block; max-inline-size: 100%; max-block-size: 100%; inline-size: auto; block-size: auto; }
+  &.Lookout-tile--big { padding: 9px; }
+  &.Lookout-tile--light { background: #2b2d30; box-shadow: none; }
+  &.Lookout-tile--opaque { padding: 0; overflow: hidden; background: none; box-shadow: inset 0 0 0 1px rgba(16, 17, 19, .12);
+    img { inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; object-fit: cover; } }
+}
+html[data-theme^="dark"] .Lookout-tile--site:not(.Lookout-tile--light) { box-shadow: none; }
 .Lookout-tile { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 18px; &--big { width: 56px; height: 56px; font-size: 24px; border-radius: 16px; } }
 
 .Lookout-pill {

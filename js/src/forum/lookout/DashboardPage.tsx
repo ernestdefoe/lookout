@@ -12,7 +12,8 @@ import { closedPage, notOpen, NotOpenPage } from './NotOpen';
 import Unavailable from './Unavailable';
 import Ring from './Ring';
 import Bars from './Bars';
-import { list, stateOf, tileColor, ago, type Row, typeLabel } from './api';
+import { list, stateOf, ago, type Row, typeLabel } from './api';
+import SiteTile from './SiteTile';
 
 /** /lookout: a member's monitors (mockup A). */
 export default class DashboardPage extends Page {
@@ -163,11 +164,7 @@ export default class DashboardPage extends Page {
     return (
       <Link className={'Lookout-card Lookout-card--' + s.kind} href={app.route('ernestdefoe-lookout.monitor', { id: r.id })}>
         <div className="Lookout-cardHead">
-          <span className="Lookout-tile" style={{ background: tileColor(r.id) }}>
-            {String(a.name || '?')
-              .charAt(0)
-              .toUpperCase()}
-          </span>
+          <SiteTile monitor={r} />
           <div className="Lookout-cardTitle">
             <div className="Lookout-cardName">{a.name}</div>
             <div className="Lookout-cardHost">

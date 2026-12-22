@@ -63,12 +63,12 @@ class MonitorResource extends AbstractDatabaseResource
         return [
             Endpoint\Index::make()
                 ->authenticated()
-                ->eagerLoad(['state'])
+                ->eagerLoad(['state', 'icon'])
                 ->defaultSort('name')
                 ->paginate(50, 500),
             Endpoint\Show::make()
                 ->authenticated()
-                ->eagerLoad(['state']),
+                ->eagerLoad(['state', 'icon']),
             Endpoint\Create::make()
                 ->authenticated()
                 ->can('ernestdefoe-lookout.use'),
@@ -87,6 +87,12 @@ class MonitorResource extends AbstractDatabaseResource
             Schema\Str::make('type')->requiredOnCreate()->writableOnCreate()->in(['http', 'flarum', 'tcp', 'heartbeat']),
             Schema\Str::make('name')->requiredOnCreate()->writable()->minLength(1)->maxLength(100),
             Schema\Str::make('url')->writable()->maxLength(2000)->nullable(),
+            // the site's own icon, served by Lookout (never the site): websites only, once fetched
+            Schema\Str::make('iconUrl')->get(fn (Monitor $m): ?string => in_array($m->type, ['http', 'flarum'], true) && $m->icon?->token !== null
+                ? $this->config->statusUrl().'/icon/'.$m->icon->token : null),
+            Schema\Str::make('iconTone')->get(fn (Monitor $m): ?string => $m->icon?->token !== null ? $m->icon->tone : null),
+            Schema\Integer::make('iconWidth')->get(fn (Monitor $m): ?int => $m->icon?->token !== null ? $m->icon->width : null),
+            Schema\Integer::make('iconHeight')->get(fn (Monitor $m): ?int => $m->icon?->token !== null ? $m->icon->height : null),
             Schema\Str::make('tcpHost')->property('tcp_host')->writable()->maxLength(255)->nullable(),
             Schema\Integer::make('tcpPort')->property('tcp_port')->writable()->nullable(),
             Schema\Integer::make('interval')->property('interval_s')->writable()->min(60)->max(86400),

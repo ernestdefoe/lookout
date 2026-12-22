@@ -43,6 +43,7 @@ class QueryCountTest extends TestCase
                     ]);
                     $this->database()->table('lookout_state')->insert(['monitor_id' => $id, 'state' => 'up', 'last_ms' => 120]);
                     $this->database()->table('lookout_hourly')->insert(['monitor_id' => $id, 'hour' => Carbon::now('UTC')->subHours(2)->startOfHour(), 'checks' => 12, 'fails' => 0]);
+                    $this->database()->table('lookout_icons')->insert(['monitor_id' => $id, 'url' => "https://s$i.customer.example.com/", 'status' => 'ok', 'token' => str_pad((string) $id, 24, '0', STR_PAD_LEFT), 'tone' => 'dark', 'width' => 64, 'height' => 64, 'data' => 'x']);
                 }
             },
             makeRequest: fn (?int $actor) => $this->request('GET', '/api/lookout-monitors', ['authenticatedAs' => $actor]),

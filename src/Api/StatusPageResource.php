@@ -78,6 +78,9 @@ class StatusPageResource extends AbstractDatabaseResource
             Schema\Str::make('title')->requiredOnCreate()->writable()->minLength(1)->maxLength(80),
             Schema\Str::make('description')->writable()->maxLength(255)->nullable(),
             Schema\Boolean::make('isPublic')->property('is_public')->writable(),
+            // the monitored sites' icons on the public page: off by default (a name can hide which site it is)
+            Schema\Boolean::make('showIcons')->property('show_icons')->writable()
+                ->get(fn (StatusPage $p): bool => (bool) $p->show_icons), // a new page answers false, not null
             Schema\Arr::make('monitorIds')->writable()
                 ->get(fn (StatusPage $p): array => $p->monitorIds())
                 ->set(fn (StatusPage $p, array $ids) => $p->setAttribute('monitor_ids', implode(',', array_slice(array_map('intval', $ids), 0, 50)))),

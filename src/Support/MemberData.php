@@ -20,7 +20,7 @@ use Illuminate\Database\ConnectionInterface;
 class MemberData
 {
     /** tables keyed by monitor_id, all emptied when a monitor goes */
-    public const MONITOR_TABLES = ['lookout_state', 'lookout_heartbeats', 'lookout_incidents', 'lookout_maintenance',
+    public const MONITOR_TABLES = ['lookout_state', 'lookout_heartbeats', 'lookout_icons', 'lookout_incidents', 'lookout_maintenance',
         'lookout_checks', 'lookout_hourly', 'lookout_relay_votes', 'lookout_outbox'];
 
     /** tables keyed by user_id */
@@ -92,6 +92,9 @@ class MemberData
                     'enabled' => (bool) $c->enabled, 'created_at' => $c->created_at])->values()->all(),
             'status_pages' => $db->table('lookout_status_pages')->where('user_id', $userId)->orderBy('id')
                 ->get(['slug', 'title', 'description', 'is_public', 'monitor_ids', 'created_at'])->map(fn ($p) => (array) $p)->values()->all(),
+            // where each monitor's site icon came from (the image itself is a copy of the site's own)
+            'site_icons' => $names === [] ? [] : $db->table('lookout_icons')->whereIn('monitor_id', array_keys($names))->whereNotNull('source')->orderBy('monitor_id')
+                ->get(['monitor_id', 'source', 'fetched_at'])->map(fn ($i) => ['monitor' => $names[Val::int($i->monitor_id)] ?? '', 'source' => $i->source, 'fetched_at' => $i->fetched_at])->values()->all(),
             'custom_domains' => $db->table('lookout_custom_domains')->where('user_id', $userId)->orderBy('id')
                 ->get(['host', 'state', 'cert_expires', 'created_at'])->map(fn ($d) => (array) $d)->values()->all(),
             'relays' => $db->table('lookout_relays')->where('user_id', $userId)->orderBy('id')
