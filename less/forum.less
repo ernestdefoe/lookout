@@ -226,3 +226,45 @@ html:not(#x-hi) .Button.Lookout-go { background: @lk-up; color: #052e14; font-we
 .Lookout-go:dir(rtl) .fa-arrow-right {
   transform: scaleX(-1);
 }
+
+/* ── Page Builder "Lookout" block (homepage) ──────────────────────────────────────────────────
+   Page Builder's section classes (PBsec-*) give the text and buttons the page's look. The example
+   status card copies the real status page (uptime.ernestdefoe.online), which is always light, so it
+   looks the same in a dark scheme too: a picture of the product, not part of the page's palette. */
+.LookoutHome .PBsec-btns { margin-block-start: 28px; }
+.LookoutHome .PBsec-h2 .fas { margin-inline-end: 4px; }
+.LookoutHome--guest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
+.LookoutHome-points { list-style: none; margin: 22px auto 0; padding: 0; display: grid; gap: 12px; max-inline-size: 560px; text-align: start; }
+.LookoutHome-points li { display: flex; gap: 12px; align-items: flex-start; color: var(--pb-muted, var(--muted-color)); font-size: 14.5px; line-height: 1.5; }
+.LookoutHome-points b { color: var(--pb-head, var(--text-color)); }
+.LookoutHome-points .PBsec-cico { flex: 0 0 auto; inline-size: 34px; block-size: 34px; border-radius: 9px; font-size: 15px; margin: 0; }
+@media (min-width: 900px) {
+  .LookoutHome--guest { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; text-align: start; }
+  .LookoutHome--guest .PBsec-lead { margin-inline: 0; }
+  .LookoutHome--guest .LookoutHome-points { margin-inline: 0; }
+  // Page Builder centres the buttons in a centred section ([data-align] + class): the text column is start-aligned
+  .PBsec .LookoutHome--guest .PBsec-btns { justify-content: flex-start; }
+}
+
+.LookoutDemo { position: relative; border-radius: 18px; overflow: hidden; background: #eef0f3; color: #1f2023; text-align: start;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif; border: 1px solid rgba(16, 17, 19, .08);
+  box-shadow: 0 2px 4px rgba(16, 17, 19, .06), 0 24px 48px -12px rgba(16, 17, 19, .28); max-inline-size: 560px; margin-inline: auto; inline-size: 100%; }
+.LookoutDemo-tag { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+  font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: rgba(255, 255, 255, .16); color: #f2f2f3; }
+.LookoutDemo-hero { background: #17181b; color: #f2f2f3; padding: 20px 22px 60px; }
+.LookoutDemo-brand { font-weight: 800; font-size: 15px; }
+.LookoutDemo-headline { display: flex; align-items: center; gap: 12px; margin-block-start: 14px; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.LookoutDemo-big { flex: 0 0 auto; inline-size: 38px; block-size: 38px; border-radius: 50%; display: grid; place-items: center; background: #22c55e; color: #052e14; font-size: 19px; }
+.LookoutDemo-card { margin: -42px 16px 16px; background: #fff; border-radius: 14px; padding: 16px 18px;
+  box-shadow: 0 1px 2px rgba(16, 17, 19, .05), 0 12px 32px rgba(16, 17, 19, .09); }
+.LookoutDemo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.LookoutDemo-name { font-weight: 700; font-size: 15px; }
+.LookoutDemo-pill { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; background: #e8f7ee; color: #166534; }
+.LookoutDemo-pct { margin-inline-start: auto; font-weight: 800; font-size: 16px; }
+.LookoutDemo-bars { display: flex; gap: 2px; margin-block-start: 10px;
+  .b { flex: 1 1 0; min-width: 0; block-size: 28px; border-radius: 2px; background: #22c55e; }
+  .b.w { background: #f59e0b; }
+}
+.LookoutDemo-axis, .LookoutDemo-meta { display: flex; justify-content: space-between; gap: 10px; color: #5c5f64; font-size: 12px; margin-block-start: 6px; }
+.LookoutDemo-meta { margin-block-start: 12px; padding-block-start: 10px; border-block-start: 1px solid #eef0f3; }
+@media (max-width: 520px) { .LookoutDemo-bars { gap: 1px; .b { block-size: 24px; } } .LookoutDemo-meta { flex-direction: column; gap: 2px; } }

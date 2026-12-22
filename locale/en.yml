@@ -139,13 +139,22 @@ ernestdefoe-lookout:
       waiting_verify: This monitor starts as soon as its domain is verified.
     home:
       guest_title: Know when your forum goes down
-      guest_lead: Lookout watches your Flarum forum or website and tells you the moment it stops answering. Every failure is checked again before you're alerted, so you hear about real outages, not blips.
-      f1_title: Checks Flarum properly
-      f1_text: The page and Flarum's API, which can break while the page still loads.
-      f2_title: Confirmed alerts
-      f2_text: Email, forum notifications, Discord and webhooks, after a second location agrees.
-      f3_title: A public status page
-      f3_text: 90 days of uptime and a badge for your forum, README or footer.
+      guest_lead: Lookout watches your Flarum forum or website and tells you when it stops answering. Every failure is checked again before you're alerted, so you hear about real outages, not blips.
+      f1_title: Checks Flarum properly.
+      f1_text: The page and its API, which can break while the page still loads.
+      f2_title: Confirmed alerts.
+      f2_text: Email, forum notifications, Discord and webhooks, once a second location agrees.
+      f3_title: A public status page.
+      f3_text: 90 days of uptime, and a badge for your forum or README.
+      example: Example
+      demo_forum: My Forum status
+      demo_all_up: All systems operational
+      demo_monitor: My Forum
+      demo_up: Up
+      demo_90: 90 days ago
+      demo_today: Today
+      demo_response: "Response time: 182 ms"
+      demo_checked: Checked 1 minute ago
       try: Try it free
       how: How it works
       member_title: Your Lookout dashboard
