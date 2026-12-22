@@ -21,8 +21,10 @@ export default class SiteTile extends Component<Attrs> {
     const a = r.attributes;
     const size = this.attrs.big ? ' Lookout-tile--big' : '';
     if (a.iconUrl && !this.failed) {
+      // a full square picture fills the tile only when it is big enough to: a 16 px one is never blown up
+      const tone = a.iconTone === 'opaque' && (a.iconWidth || 0) < 64 ? 'dark' : a.iconTone || 'dark';
       return (
-        <span className={'Lookout-tile Lookout-tile--site Lookout-tile--' + (a.iconTone || 'dark') + size}>
+        <span className={'Lookout-tile Lookout-tile--site Lookout-tile--' + tone + size}>
           <img
             src={a.iconUrl}
             alt=""
