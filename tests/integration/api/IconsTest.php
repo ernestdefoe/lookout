@@ -69,7 +69,7 @@ class IconsTest extends TestCase
         $this->assertNull($m['DB']['iconUrl'], 'a port monitor keeps its letter tile');
         $this->assertNull($m['No icon yet']['iconUrl']);
         $this->assertArrayNotHasKey('data', $m['Forum'], 'never the image bytes');
-        $this->assertSame([], $this->monitors(3), "another member sees none of it");
+        $this->assertSame([], $this->monitors(3), 'another member sees none of it');
     }
 
     #[Test]
