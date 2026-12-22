@@ -137,6 +137,21 @@ ernestdefoe-lookout:
       heartbeat_url: Your ping address
       heartbeat_help: "Call it from your job when it finishes, e.g. curl -fsS {url}"
       waiting_verify: This monitor starts as soon as its domain is verified.
+    home:
+      guest_title: Know when your forum goes down
+      guest_lead: Lookout watches your Flarum forum or website and tells you the moment it stops answering. Every failure is checked again before you're alerted, so you hear about real outages, not blips.
+      f1_title: Checks Flarum properly
+      f1_text: The page and Flarum's API, which can break while the page still loads.
+      f2_title: Confirmed alerts
+      f2_text: Email, forum notifications, Discord and webhooks, after a second location agrees.
+      f3_title: A public status page
+      f3_text: 90 days of uptime and a badge for your forum, README or footer.
+      try: Try it free
+      how: How it works
+      member_title: Your Lookout dashboard
+      member_lead: Check your sites, see recent incidents, and manage alerts and your status page.
+      open: Open Lookout
+      add: Add a site
     settings:
       title: Alerts and status page
       channels: Discord and webhooks
@@ -216,6 +231,7 @@ ernestdefoe-lookout:
       ssl_expiring: "{name}: SSL certificate expires soon"
 
   lib:
+    block_name: Lookout (uptime monitoring)
     gdpr:
       export_description: "Your Lookout monitors, verified domains, alert places (masked), status pages, community-check forums and incidents."
       delete_description: "All of your Lookout data is deleted: monitors and their history, domains, alert places, status pages and community-check forums. Lookout stops checking your sites."

@@ -4,6 +4,8 @@ import LinkButton from 'flarum/common/components/LinkButton';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 
+import registerHomeBlock from './homeBlock';
+
 export { default as extend } from './extend';
 
 app.initializers.add('ernestdefoe-lookout', () => {
@@ -21,6 +23,21 @@ app.initializers.add('ernestdefoe-lookout', () => {
       84
     );
   });
+
+  // "Lookout" in the signed-in member's user menu (and so in the phone drawer, where core shows the
+  // same menu), for members who may use it: the sidebar is a few clicks away on most pages.
+  extend('flarum/forum/components/SessionDropdown', 'items', function (items: ItemList<Mithril.Children>) {
+    if (!app.session.user || !app.forum.attribute('lookoutCanUse')) return;
+    items.add(
+      'ernestdefoe-lookout',
+      <LinkButton href={app.route('ernestdefoe-lookout.dashboard')} icon="fas fa-binoculars">
+        {app.translator.trans('ernestdefoe-lookout.forum.nav.lookout')}
+      </LinkButton>,
+      60 // after the profile (100), before Settings (50)
+    );
+  });
+
+  registerHomeBlock();
 
   extend(
     'flarum/forum/components/NotificationGrid',

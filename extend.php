@@ -112,6 +112,12 @@ return [
         ->listen(\Flarum\User\Event\GroupsChanged::class, ApplyPlanOnGroupsChanged::class)
         ->listen(\Flarum\User\Event\Deleted::class, ForgetDeletedMember::class),
 
+    // A "Lookout" block for Page Builder pages, such as a homepage (optional extension): it costs no query.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('ernestdefoe-page-builder', fn () => [
+            new \ErnestDefoe\PageBuilder\Extend\PageBuilderBlock(\ErnestDefoe\Lookout\PageBuilder\LookoutBlock::class),
+        ]),
+
     // A member's Lookout data in their flarum/gdpr export, and erased with them (optional extension).
     (new Extend\Conditional())
         ->whenExtensionEnabled('flarum-gdpr', fn () => [

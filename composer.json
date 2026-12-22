@@ -58,7 +58,8 @@
                 "color": "#22c55e"
             },
             "optional-dependencies": [
-                "flarum/gdpr"
+                "flarum/gdpr",
+                "ernestdefoe/page-builder"
             ]
         }
     },
@@ -88,6 +89,7 @@
     "minimum-stability": "beta",
     "prefer-stable": true,
     "suggest": {
-        "flarum/gdpr": "Include each member's Lookout data in their data export, and erase it with their account."
+        "flarum/gdpr": "Include each member's Lookout data in their data export, and erase it with their account.",
+        "ernestdefoe/page-builder": "A \"Lookout\" block for Page Builder pages, such as your homepage."
     }
 }
